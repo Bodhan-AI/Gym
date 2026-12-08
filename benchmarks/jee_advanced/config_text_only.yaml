@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# JEE-Advanced, text-only variant: questions that show an image are dropped. For text-only models.
+config_paths:
+  - resources_servers/jee_neet/configs/jee_neet.yaml
+
+jee_advanced_text_only_resources_server:
+  _inherit_from: jee_neet_resources_server
+
+jee_advanced_text_only_simple_agent:
+  _inherit_from: jee_neet_simple_agent
+  responses_api_agents:
+    simple_agent:
+      max_steps: 1
+      resources_server:
+        name: jee_advanced_text_only_resources_server
+      datasets:
+      - name: jee_advanced_text_only
+        type: benchmark
+        jsonl_fpath: benchmarks/jee_advanced/data/jee_advanced_text_only_benchmark.jsonl
+        prepare_script: benchmarks/jee_advanced/prepare_text_only.py
+        num_repeats: 1
+
+jee_advanced_text_only_environment_server:
+  _inherit_from: jee_neet_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: jee_advanced_text_only_simple_agent

@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# JEE-Advanced, all questions and all 15 languages; images are inline, so use a multimodal model.
+# Text-only models: use config_text_only.yaml.
+config_paths:
+  - resources_servers/jee_neet/configs/jee_neet.yaml
+
+jee_advanced_resources_server:
+  _inherit_from: jee_neet_resources_server
+
+jee_advanced_simple_agent:
+  _inherit_from: jee_neet_simple_agent
+  responses_api_agents:
+    simple_agent:
+      max_steps: 1
+      resources_server:
+        name: jee_advanced_resources_server
+      datasets:
+      - name: jee_advanced
+        type: benchmark
+        jsonl_fpath: benchmarks/jee_advanced/data/jee_advanced_benchmark.jsonl
+        prepare_script: benchmarks/jee_advanced/prepare.py
+        num_repeats: 1
+
+jee_advanced_environment_server:
+  _inherit_from: jee_neet_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: jee_advanced_simple_agent

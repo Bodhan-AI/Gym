@@ -1,0 +1,14 @@
+# Prompt for the option questions of NEET-UG, JEE-Main and JEE-Advanced (single- and multi-correct alike).
+# The model is deliberately not told whether one or several options are correct.
+# {question} and {options} are in the row's language; the instructions stay in English for every language.
+# Images are inserted at their <image N> positions by the prepare script, so this template is filled there
+# (prompt_source: prepared), not at run time.
+
+user: |-
+  Answer the following question. One or more of the options may be correct. Select all the correct options.
+
+  {question}
+
+  {options}
+
+  Put the letter(s) of your final answer within \boxed{{}}, e.g. \boxed{{B}} or \boxed{{A,C}}.

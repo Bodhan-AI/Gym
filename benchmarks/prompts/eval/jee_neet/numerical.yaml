@@ -1,0 +1,11 @@
+# Prompt for the numerical-answer (NAT) questions of JEE-Main and JEE-Advanced.
+# No rounding instruction is given; the answer is graded against [answer_min, answer_max] without rounding.
+# {question} is in the row's language; the instructions stay in English for every language.
+# Filled by the prepare script (prompt_source: prepared), because image rows are built there.
+
+user: |-
+  Answer the following question. The answer is a numerical value.
+
+  {question}
+
+  Put your final numerical answer within \boxed{{}}.
