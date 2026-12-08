@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# EDUMATH problem-writing policy prompt, verbatim from
+# https://github.com/bryanchrist/EDUMATH/blob/640ba01e31b210063f7ac838befb7a77fb5906fa/generate.py
+# (the Qwen branch: one user message, no system message). Repository license GPL-3.0.
+# Extracted with edumath/tools/extract_prompts.py.
+# {query} is inlined; {formatted_examples} is the 8-shot block built by resources_servers/edumath/conversion.py
+# (each example uses EXAMPLE_TEMPLATE there, joined with blank lines). Literal braces are doubled.
+user: "You are an experienced teacher tasked with writing word problems and solutions for 3rd-5th grade students. The question\
+  \ you write will be based on a grade level and math topic(s). The question's content should exactly match and incorporate\
+  \ ALL of the mathematical topics and constraints listed in the math topic(s). The question and answer pair you write should\
+  \ be solvable with the information presented in the question, contain an accurate solution, and contain language and context\
+  \ appropriate for a 3rd-5th grade student in a school setting (i.e., no harmful language and topics should be appropriate\
+  \ for school settings).\n    \nHere are some examples: \n{formatted_examples}\n \nWrite a new question based on the grade\
+  \ level and math topic(s) below. Make sure to incorporate all of the information in the math topic(s) into your question;\
+  \ for example, if the math topic(s) mention remainders, the problem you write should require a remainder. Also make sure\
+  \ to write \"Question:\" followed by your question and \"Solution:\n\" followed by your solution. \nGrade: {grade}\n   \
+  \ \nMath Topic(s): \n{math_topic}\n    \nQuestion: "

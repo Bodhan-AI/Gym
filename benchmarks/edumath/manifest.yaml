@@ -1,0 +1,29 @@
+name: edumath
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: math
+description: EDUMATH math word problem writing for grades 3-5 (1,140 seeded prompts over 38 Virginia SOL substandards), judged reference-free by an LLM grader with the paper's 25-shot meets-all-criteria rubric (reward = strict format, not a copy, and meets all criteria)
+modality: text
+licensing: GPL-3.0
+authors:
+- bryanchrist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: edumath
+agent_server: simple_agent
+model_server: policy_model
+datasets:
+- name: edumath
+  type: benchmark
+  jsonl_fpath: benchmarks/edumath/data/edumath_benchmark.jsonl
+  prepare_script: benchmarks/edumath/prepare.py
+  num_repeats: 1
+canonical_split: train
+prompt_source: prepared
+lifecycle: active

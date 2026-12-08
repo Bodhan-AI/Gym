@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Shared reference-free scorer for EDUMATH and EDUMATH-Interests (benchmarks/{edumath,edumath_interests}). Each
+# benchmark config inherits these three instances under its own names. The grader model server is defined in
+# configs/edumath_judge_model.yaml, which this file pulls in through config_paths.
+#
+# Reward: the problem passes the paper's strict format filter, is not a copy of a prompt example (difflib ratio
+# >= copy_threshold), and the grader says it meets all four criteria (and, for interest rows, includes the topic).
+# Grader outages and unparseable verdicts mask the row (never a 0 for the model).
+config_paths:
+  - resources_servers/edumath/configs/edumath_judge_model.yaml
+
+edumath_resources_server:
+  resources_servers:
+    edumath:
+      entrypoint: app.py
+      domain: math
+      verified: false
+      description: EDUMATH standards-aligned math word problem writing for grades 3-5 (Virginia SOL), judged reference-free by an LLM grader with the paper's 25-shot meets-all-criteria rubric
+      value: Measure how well a model writes solvable, accurate, school-appropriate and standards-aligned math word problems
+      judge_model_server:
+        type: responses_api_models
+        name: edumath_judge_model
+      judge_chat_create_params:
+        messages: []
+        temperature: 0.0
+        max_tokens: 1024
+      judge_prompt_fpath: prompts/judge.yaml
+      judge_structured_output: true
+      judge_parse_attempts: 2
+      judge_endpoint_max_concurrency: 64
+      copy_threshold: 0.95
+      error_analysis: true
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/edumath/data/example.jsonl
+        num_repeats: 1
+
+edumath_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      max_steps: 1
+      resources_server:
+        type: resources_servers
+        name: edumath_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+
+edumath_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: edumath_simple_agent

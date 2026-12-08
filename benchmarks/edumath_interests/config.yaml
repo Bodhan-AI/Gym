@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# EDUMATH-Interests: the EDUMATH prompts (1,140), each asking for a problem about a student-interest topic,
+# judged reference-free by an LLM grader (quality and topic). Set EDUMATH_JUDGE_BASE_URL and EDUMATH_JUDGE_MODEL
+# for the grader.
+#
+#   gym eval prepare --benchmark edumath_interests
+config_paths:
+  - resources_servers/edumath/configs/edumath.yaml
+  - resources_servers/edumath/configs/edumath_judge_model.yaml
+
+edumath_interests_resources_server:
+  _inherit_from: edumath_resources_server
+  resources_servers:
+    edumath:
+      datasets:
+      - name: edumath_interests
+        type: benchmark
+        jsonl_fpath: benchmarks/edumath_interests/data/edumath_interests_benchmark.jsonl
+        prepare_script: benchmarks/edumath_interests/prepare.py
+        num_repeats: 1
+        license: GPL-3.0
+
+edumath_interests_simple_agent:
+  _inherit_from: edumath_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: edumath_interests_resources_server
+
+edumath_interests_environment_server:
+  _inherit_from: edumath_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: edumath_interests_simple_agent

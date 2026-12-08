@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# EDUMATH: write a grade 3-5 math word problem and solution for a Virginia SOL substandard (1,140 seeded prompts),
+# judged reference-free by an LLM grader. Set EDUMATH_JUDGE_BASE_URL and EDUMATH_JUDGE_MODEL for the grader.
+#
+#   gym eval prepare --benchmark edumath
+config_paths:
+  - resources_servers/edumath/configs/edumath.yaml
+  - resources_servers/edumath/configs/edumath_judge_model.yaml
+
+edumath_standard_resources_server:
+  _inherit_from: edumath_resources_server
+  resources_servers:
+    edumath:
+      datasets:
+      - name: edumath
+        type: benchmark
+        jsonl_fpath: benchmarks/edumath/data/edumath_benchmark.jsonl
+        prepare_script: benchmarks/edumath/prepare.py
+        num_repeats: 1
+        license: GPL-3.0
+
+edumath_standard_simple_agent:
+  _inherit_from: edumath_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: edumath_standard_resources_server
+
+edumath_standard_environment_server:
+  _inherit_from: edumath_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: edumath_standard_simple_agent

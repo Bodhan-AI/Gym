@@ -1,0 +1,29 @@
+name: edumath_interests
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: math
+description: EDUMATH-Interests, the EDUMATH problem-writing prompts (1,140) each about a seeded student-interest topic, judged reference-free by an LLM grader (reward = strict format, not a copy, meets all criteria, and includes the topic)
+modality: text
+licensing: GPL-3.0
+authors:
+- bryanchrist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: edumath
+agent_server: simple_agent
+model_server: policy_model
+datasets:
+- name: edumath_interests
+  type: benchmark
+  jsonl_fpath: benchmarks/edumath_interests/data/edumath_interests_benchmark.jsonl
+  prepare_script: benchmarks/edumath_interests/prepare.py
+  num_repeats: 1
+canonical_split: train
+prompt_source: prepared
+lifecycle: active
