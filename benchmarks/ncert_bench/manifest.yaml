@@ -1,0 +1,29 @@
+name: ncert_bench
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: knowledge
+description: NCERT (CBSE classes 6-12) free-form textbook questions in English and 14 Indian languages, graded 1-5 by an LLM judge against the textbook reference (reward = score >= 4)
+modality: text
+licensing: MIT
+authors:
+- bodhan-ai
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: ncert_bench
+agent_server: simple_agent
+model_server: policy_model
+datasets:
+- name: ncert_bench
+  type: benchmark
+  jsonl_fpath: benchmarks/ncert_bench/data/ncert_bench_benchmark.jsonl
+  prepare_script: benchmarks/ncert_bench/prepare.py
+  num_repeats: 1
+canonical_split: train
+prompt_source: prepared
+lifecycle: active

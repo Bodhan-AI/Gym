@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# NCERT-Bench (text): free-form NCERT textbook questions in English and 14 Indian languages, scored by an LLM judge
+# (1-5, reward = score >= 4). Set NCERT_JUDGE_BASE_URL for the judge (see the judge model config).
+#
+#   gym eval prepare --benchmark ncert_bench
+config_paths:
+  - resources_servers/ncert_bench/configs/ncert_bench.yaml
+  - resources_servers/ncert_bench/configs/ncert_bench_judge_model.yaml
+
+ncert_bench_text_resources_server:
+  _inherit_from: ncert_bench_resources_server
+  resources_servers:
+    ncert_bench:
+      datasets:
+      - name: ncert_bench
+        type: benchmark
+        jsonl_fpath: benchmarks/ncert_bench/data/ncert_bench_benchmark.jsonl
+        prepare_script: benchmarks/ncert_bench/prepare.py
+        num_repeats: 1
+        license: MIT
+
+ncert_bench_text_simple_agent:
+  _inherit_from: ncert_bench_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: ncert_bench_text_resources_server
+
+ncert_bench_text_environment_server:
+  _inherit_from: ncert_bench_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: ncert_bench_text_simple_agent

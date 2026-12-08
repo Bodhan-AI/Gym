@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Shared LLM-judge scorer for NCERT-Bench and NCERT-Bench-Vision (benchmarks/{ncert_bench,ncert_bench_vision}).
+# Each benchmark config inherits these three instances under its own names. The judge model server is defined in
+# configs/ncert_bench_judge_model.yaml; list it in config_paths next to this file (the benchmark configs do).
+#
+# Reward: the judge scores the answer 1-5 against the textbook reference (prompts/judge.yaml); reward is 1.0 when
+# score >= pass_threshold. Judge outages and unparseable verdicts mask the row (never a 0 for the model).
+ncert_bench_resources_server:
+  resources_servers:
+    ncert_bench:
+      entrypoint: app.py
+      domain: knowledge
+      verified: false
+      description: NCERT (CBSE classes 6-12) free-form textbook questions in English and 14 Indian languages, graded by an LLM judge against the reference
+      value: Measure school-curriculum knowledge and multilingual answering, with text and image questions
+      judge_model_server:
+        type: responses_api_models
+        name: ncert_bench_judge_model
+      judge_chat_create_params:
+        messages: []
+        temperature: 0.0
+        max_tokens: 16384
+      judge_prompt_fpath: prompts/judge.yaml
+      pass_threshold: 4
+      judge_structured_output: true
+      judge_parse_attempts: 2
+      judge_endpoint_max_concurrency: 64
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/ncert_bench/data/example.jsonl
+        num_repeats: 1
+
+ncert_bench_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      max_steps: 1
+      resources_server:
+        type: resources_servers
+        name: ncert_bench_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+
+ncert_bench_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: ncert_bench_simple_agent

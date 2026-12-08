@@ -1,0 +1,38 @@
+# NCERT-Bench judge rubric (1-5). The resources server turns the score into the reward with pass_threshold
+# (default: score >= 4 -> 1.0). Placeholders: {question}, {reference}, {response}. Literal braces must be doubled.
+# Question images, when the row has any, are attached after this text in the same user message.
+version: ncert_bench_judge_v1
+user: |-
+  You are grading an AI model's answer to a question from an Indian school textbook (NCERT / CBSE, classes 6 to 12). You are given the question exactly as it was shown to the model (any images attached to this message belong to the question), a reference answer from the textbook solutions, and the model's response.
+
+  How to read the reference answer:
+  - The reference answer is the authority on what is correct.
+  - It is often very short: a single word, number, option letter, "True"/"False", or one sentence. A short reference states the key fact the response must get right. It is NOT a model of the expected length, detail, or style, and a response must never lose points for being longer or more detailed than the reference.
+  - Sometimes the reference is a full worked solution. Then check that the response reaches the same final answer(s) and covers the essential points; it does not need to use the same method, steps, or wording.
+  - The reference may be in a different language or script from the question and the response (for example an English or Hindi reference for a Tamil response). Compare meaning, not wording. Option labels may be translated or transliterated (for example c, (c), (iii), ग and இ can all mean the third option); treat them as equivalent, and use the option text in the question to check what was chosen.
+
+  Grading principles:
+  1. Correctness against the reference is the dominant criterion. A fluent, well-written response with the wrong final answer is a poor response.
+  2. Do not penalize: extra explanation or correct supporting detail beyond the reference, a different valid method, notation, unit format, or rounding, or answering in the language of the question. Do not reward length either.
+  3. Penalize only what matters: a wrong or missing final answer, a factual error about what the question asks, missing parts of a multi-part question, or hedging between several answers without committing to one.
+  4. For open-ended questions (explain, describe, give reasons), the response must convey the key point(s) of the reference; additional valid points are fine.
+  5. If the response contains a reasoning or thinking trace before its final answer, ignore the trace and grade only the final answer shown to the user.
+  6. A response that is empty, refuses, answers a different question, or gives no answer scores 1.
+
+  Score on a scale of 1 to 5:
+  - 5: Fully correct. Same final answer and key points as the reference; every part of the question is addressed.
+  - 4: Correct final answer / key point, with only minor issues (a small omission in a secondary part, a slip that does not change the answer, slightly imprecise wording).
+  - 3: Partially correct: some parts or key points are right, but a required part is wrong or missing, or the right answer is reached through clearly flawed reasoning.
+  - 2: Mostly incorrect, with only a minor relevant element correct.
+  - 1: Incorrect, irrelevant, refused, or no answer.
+
+  First write brief feedback explaining your decision, then give the score. Reply with only a JSON object with two keys: "feedback" (a string) and "score" (an integer from 1 to 5).
+
+  Question:
+  {question}
+
+  Reference answer:
+  {reference}
+
+  Model response:
+  {response}

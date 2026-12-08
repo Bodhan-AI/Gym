@@ -1,0 +1,5 @@
+# NCERT-Bench policy prompt: the system message and bare question used by the original ncert-bench evaluation
+# pipeline (a "You are a helpful assistant." system message, then the question as the user turn). Question images,
+# if any, are appended after the text as input_image parts by resources_servers/ncert_bench/conversion.py.
+system: "You are a helpful assistant."
+user: "{question}"

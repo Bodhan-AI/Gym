@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Judge model for NCERT-Bench: an OpenAI-compatible vLLM endpoint serving Gemma-4-31B-IT (vision-capable, so the
+# same judge grades NCERT-Bench-Vision with the question images). No endpoint is committed:
+#   NCERT_JUDGE_BASE_URL  required to start the judge, e.g. http://<host>:<port>/v1 (unset: null, so prepare
+#                         and validate still work, but the judge server refuses to start)
+#   NCERT_JUDGE_API_KEY   optional, defaults to EMPTY (a vLLM server without --api-key accepts any value)
+#   NCERT_JUDGE_MODEL     optional, the served model name; defaults to google/gemma-4-31b-it
+# To use another judge, point these variables at it, or replace this file in config_paths with your own
+# `ncert_bench_judge_model` definition. The vision benchmark needs a vision-capable judge; structured output
+# (judge_structured_output) needs response_format json_schema support.
+ncert_bench_judge_model:
+  responses_api_models:
+    vllm_model:
+      entrypoint: app.py
+      base_url: ${oc.env:NCERT_JUDGE_BASE_URL,null}
+      api_key: ${oc.env:NCERT_JUDGE_API_KEY,EMPTY}
+      model: ${oc.env:NCERT_JUDGE_MODEL,google/gemma-4-31b-it}
+      return_token_id_information: false
+      uses_reasoning_parser: false
+      uses_interleaved_reasoning: false
+      is_responses_native: false
+      chat_template_kwargs: null
+      extra_body: null
+      default_headers: {}
