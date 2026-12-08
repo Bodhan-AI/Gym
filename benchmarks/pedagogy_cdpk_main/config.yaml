@@ -1,0 +1,42 @@
+# Pedagogy Benchmark, CDPK split: 899 zero-shot multiple-choice questions scored by the shared mcqa server.
+# See README.md for provenance and how this differs from the paper's 3-shot protocol.
+#
+#   gym eval prepare --benchmark pedagogy_cdpk_main
+config_paths:
+  - resources_servers/mcqa/configs/mcqa.yaml
+
+pedagogy_cdpk_main_mcqa_resources_server:
+  _inherit_from: mcqa
+  resources_servers:
+    mcqa:
+      # Matches the prompt's 'Answer: \boxed{X}' instruction.
+      grading_mode: strict_single_letter_boxed
+
+pedagogy_cdpk_main_mcqa_simple_agent:
+  _inherit_from: mcqa_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: pedagogy_cdpk_main_mcqa_resources_server
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: benchmarks/pedagogy_cdpk_main/data/example.jsonl
+        license: MIT
+      - name: pedagogy_cdpk_main
+        type: benchmark
+        jsonl_fpath: benchmarks/pedagogy_cdpk_main/data/pedagogy_cdpk_main_benchmark.jsonl
+        prompt_config: benchmarks/prompts/eval/aai/mcq-4choices-boxed.yaml
+        prepare_script: benchmarks/pedagogy_cdpk_main/prepare.py
+        num_repeats: 1
+        license: MIT
+
+pedagogy_cdpk_main_mcqa_environment_server:
+  _inherit_from: mcqa_environment_server
+  environment_servers:
+    single_agent_turn_legacy:
+      resources_server:
+        type: resources_servers
+        name: pedagogy_cdpk_main_mcqa_resources_server
+      agent_server:
+        name: pedagogy_cdpk_main_mcqa_simple_agent

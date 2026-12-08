@@ -1,0 +1,36 @@
+name: pedagogy_cdpk_send
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: knowledge
+description: Pedagogy Benchmark SEND split, 220 zero-shot multiple-choice questions on special educational needs
+  and disabilities pedagogy from Chilean teacher exams (English translation), scored by boxed answer letter.
+modality: text
+licensing: MIT
+authors:
+- safikhanSoofiyani
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: mcqa
+agent_server: simple_agent
+datasets:
+- name: example
+  type: example
+  jsonl_fpath: benchmarks/pedagogy_cdpk_send/data/example.jsonl
+  num_repeats: 1
+- name: pedagogy_cdpk_send
+  type: benchmark
+  jsonl_fpath: benchmarks/pedagogy_cdpk_send/data/pedagogy_cdpk_send_benchmark.jsonl
+  prepare_script: benchmarks/pedagogy_cdpk_send/prepare.py
+  prompt_config: benchmarks/prompts/eval/aai/mcq-4choices-boxed.yaml
+  num_repeats: 1
+model_server: policy_model
+grading_mode: strict_single_letter_boxed
+canonical_split: benchmark
+standard_prompt_config: benchmarks/prompts/eval/aai/mcq-4choices-boxed.yaml
+lifecycle: active
