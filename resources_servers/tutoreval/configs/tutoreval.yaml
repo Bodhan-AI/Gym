@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Shared LLM-judge scorer for TutorEval and TutorEval-ClosedBook (benchmarks/{tutoreval,tutoreval_closedbook}).
+# Each benchmark config inherits these three instances under its own names. The judge model server is defined in
+# configs/tutoreval_judge_model.yaml; list it in config_paths next to this file (the benchmark configs do).
+#
+# Reward: correctness / 3, where the judge grades presentation and correctness 0-3 in half points with the paper's
+# rubric (prompts/judge.yaml). Judge outages and unparseable verdicts mask the row (never a 0 for the model).
+tutoreval_resources_server:
+  resources_servers:
+    tutoreval:
+      entrypoint: app.py
+      domain: knowledge
+      verified: false
+      description: TutorEval free-form science tutoring questions on textbook chapters, graded 0-3 for correctness by an LLM judge against expert key points
+      value: Measure how well a model answers student questions about long science textbook chapters
+      judge_model_server:
+        type: responses_api_models
+        name: tutoreval_judge_model
+      judge_chat_create_params:
+        messages: []
+        temperature: 0.0
+        max_tokens: 16384
+      judge_prompt_fpath: prompts/judge.yaml
+      judge_structured_output: true
+      judge_parse_attempts: 2
+      judge_endpoint_max_concurrency: 64
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/tutoreval/data/example.jsonl
+        num_repeats: 1
+
+tutoreval_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      max_steps: 1
+      resources_server:
+        type: resources_servers
+        name: tutoreval_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+
+tutoreval_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: tutoreval_simple_agent

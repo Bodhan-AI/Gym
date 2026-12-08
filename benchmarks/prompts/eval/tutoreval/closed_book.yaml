@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# TutorEval ClosedBook policy prompt, verbatim from
+# https://github.com/princeton-nlp/LM-Science-Tutor/blob/82c63dc719d13857468508adbd856c7be33840e1/tutoreval/templates/closedbook_generation_template.txt
+# (commit 82c63dc719d13857468508adbd856c7be33840e1; the repository has no LICENSE file). No system message, as in the
+# paper's runs of open models. Filled by resources_servers/tutoreval/conversion.py.
+user: '{question}'

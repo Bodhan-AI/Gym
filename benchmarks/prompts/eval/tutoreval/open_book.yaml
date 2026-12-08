@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# TutorEval open-book policy prompt, verbatim from
+# https://github.com/princeton-nlp/LM-Science-Tutor/blob/82c63dc719d13857468508adbd856c7be33840e1/tutoreval/templates/generation_template.txt
+# (commit 82c63dc719d13857468508adbd856c7be33840e1; the repository has no LICENSE file). No system message, as in the
+# paper's runs of open models. Filled by resources_servers/tutoreval/conversion.py.
+user: "Here is a passage from a textbook I am trying to understand: \n\n\"\"\"\n{chapter}\n\"\"\"\n\n{question}\n"

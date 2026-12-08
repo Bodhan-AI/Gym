@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Judge model for TutorEval: any OpenAI-compatible chat-completions endpoint. No endpoint or model is committed, because
+# the judge has not been chosen yet (the paper's GPT-4-Turbo-1106 is no longer available):
+#   TUTOREVAL_JUDGE_BASE_URL  required to start the judge, e.g. http://<host>:<port>/v1
+#   TUTOREVAL_JUDGE_MODEL     required, the served model name
+#   TUTOREVAL_JUDGE_API_KEY   optional, defaults to EMPTY (a vLLM server without --api-key accepts any value)
+# Unset, they resolve to null, so prepare and validate still work but the judge server refuses to start. To use another
+# model server type, replace this file in config_paths with your own `tutoreval_judge_model` definition.
+# Structured output (judge_structured_output) needs response_format json_schema support.
+tutoreval_judge_model:
+  responses_api_models:
+    vllm_model:
+      entrypoint: app.py
+      base_url: ${oc.env:TUTOREVAL_JUDGE_BASE_URL,null}
+      api_key: ${oc.env:TUTOREVAL_JUDGE_API_KEY,EMPTY}
+      model: ${oc.env:TUTOREVAL_JUDGE_MODEL,null}
+      return_token_id_information: false
+      uses_reasoning_parser: false
+      uses_interleaved_reasoning: false
+      is_responses_native: false
+      chat_template_kwargs: null
+      extra_body: null
+      default_headers: {}
