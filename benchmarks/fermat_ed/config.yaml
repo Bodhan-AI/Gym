@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# FERMAT Error Detection (ED): 2,244 handwritten math solution images; the policy answers whether the solution has an
+# error (0/1). Reward = the verdict matches has_error; the headline is ed/balanced_accuracy. No grader model.
+#
+#   gym eval prepare --benchmark fermat_ed
+config_paths:
+  - resources_servers/fermat/configs/fermat.yaml
+
+fermat_ed_resources_server:
+  _inherit_from: fermat_resources_server
+  resources_servers:
+    fermat:
+      datasets:
+      - name: fermat_ed
+        type: benchmark
+        jsonl_fpath: benchmarks/fermat_ed/data/fermat_ed_benchmark.jsonl
+        prepare_script: benchmarks/fermat_ed/prepare.py
+        num_repeats: 1
+        license: Creative Commons Attribution 4.0 International
+
+fermat_ed_simple_agent:
+  _inherit_from: fermat_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: fermat_ed_resources_server
+
+fermat_ed_environment_server:
+  _inherit_from: fermat_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: fermat_ed_simple_agent

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# FERMAT Error Localization (paper: EL, Fig. 25) policy prompt: experiment "2.1" of config.yaml in
+# https://github.com/AI4Bharat/FERMAT (commit ec1d8ac, MIT License), as the authors' code sends it after
+# yaml.safe_load (line folding included). The handwritten image follows the user text as an input_image part,
+# as in the source (steps/Step_*.py). Filled by resources_servers/fermat/conversion.py.
+system: You are a math assistant responsible for evaluating handwritten math problems at the middle or high school level. Your task is to analyze the given Image, which contains the handwritten math Question-Answer pair, and determine whether the solution contains any errors. Follow the specific instructions provided carefully and output your response strictly in the requested format. Ensure that your evaluation is precise, accurate, and based solely on the information visible in the image.
+user: 'The image provided contains a handwritten math problem with both a Question and an Answer at a middle or high school level. Your task is to analyze the Answer, identify any errors, and if present, localize the errors in the **Error Localization:** field below.
+
+  Begin by providing a brief reasoning for your analysis, explaining where and why an error is present or absent in the Answer. If the problem is multiple-choice (MCQ), focus on the explanation in the Answer and not the option selected by the student when identifying errors.
+
+  After the reasoning, based on your analysis, localize the exact lines or steps in the Answer where the error occurs, in the **Error Localization** field. If no error is present, mention ''NA'' in the **Error Localization:** field.
+
+  Please follow the exact format below without adding any extra information:
+
+  **Reasoning:** <Brief Explanation of Error Presence or Absence> **Error Localization:** <Specific lines or steps in the Answer where the error occurs, or ''NA'' if no error>'

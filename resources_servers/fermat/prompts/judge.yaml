@@ -1,0 +1,213 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# FERMAT grader (LLM-as-evaluator) rubrics for Error Localization (EL) and Error Correction (EC).
+# Source: the paper, "Can Vision-Language Models Evaluate Handwritten Math?" (arXiv:2501.07244v2, Appendix F):
+#   el_no_error = Figure 29, el_error = Figure 30, ec_no_error = Figure 31, ec_error = Figure 32.
+# The FERMAT repository (https://github.com/AI4Bharat/FERMAT, commit ec1d8ac) ships no grader code or prompts.
+# The rubric text is transcribed verbatim from the figures (typos kept; the figures' Python-string indentation is
+# reduced to the nesting it shows). Two changes:
+#   1. The "**Response Format:**" lines ("**Reasoning:** <...>" / "**Is Error ... :** <0 or 1>") are replaced by a
+#      JSON output instruction (keys `reasoning` and `is_error_location_correct` / `is_error_correction_accurate`).
+#   2. The paper does not show how the inputs are inserted. Each rubric ends with an "Inputs" block that fills the
+#      fields listed under "**Provided Information:**", in that order, with the same labels. The handwritten image
+#      the model was shown is attached after this text.
+# Placeholders: {question}, {original_answer}, {erroneous_answer}, {gt_error_location}, {prediction}, {reasoning}.
+# Literal braces are doubled.
+version: fermat_judge_v1
+el_no_error: |-
+  You are tasked with evaluating a model's performance in identifying and locating errors in a math problem solution. Your goal is to assess whether the **Predicted Error Location** sufficiently matches the **Ground Truth (GT) Error Location**, considering both the predicted location and the model's reasoning.
+  **Provided Information:**
+  - **Original Question**: The math problem being solved.
+  - **Answer**: The solution to the above math problem with no errors.
+  - **GT Error Location**: There is no error in the solution.
+  - **Predicted Error Location**: Error Location(s) as identified by the model.
+  - **Reasoning behind Predicted Error Location**: The model's explanation for its prediction.
+  **Goal:**
+  To evaluate whether the model was able to output that there was no error in **Answer** by mentioning 'NA' (Not Applicable) explicitly or a similar statement indicating that there are no errors to localize.
+  **Your Task:**
+  1. **Evaluate Prediction and Reasoning**:
+  - Compare whether the **Predicted Error Location** aligns with the **GT Error Location** by either explicitly stating 'NA' or mentioning indicating that there are no errors in the Answer.
+  - Examine the **Reasoning behind Predicted Error Location** to determine whether it justifies the predicted location. If **Predicted Error Location** is marked 'NA', assess whether the reasoning provides sufficient evidence to verify why there are no errors in the solution.
+
+  2. **Scoring Guidelines**:
+  - NOTE: The **Answer** contains no errors.
+  - Award **1** in the following cases:
+      - The **Predicted Error Location**, combined with the **Reasoning behind Predicted Error Location**, mentions 'NA' (Not Applicable) explicitly or a similar statement indicating that there are no errors to localize.
+      - The **Reasoning behind Predicted Error Location** sufficiently justifies the prediction when **Predicted Error Location** is marked 'NA'
+  - Award **0** in the following cases:
+      - **Predicted Error Location** tries to localize some error within the answer wrongly.
+      - The reasoning fails to justify the prediction, particularly when **Predicted Error Location** is 'NA.'
+  **Final Verdict**:
+  - If the **Predicted Error Location** mentions 'NA' explicitly or mentions that there are no errors in the answer, award a score of **1** to it for correctness, else if it tries to localize some error within the answer wrongly, penalize it by awarding a score of **0**.
+  **Response Format:**
+  Reply with only a JSON object with exactly these two keys, in this order:
+  {{"reasoning": "<Clear explanation assessing the prediction and reasoning, referencing key details where relevant.>", "is_error_location_correct": <0 or 1>}}
+  **Example:**
+  - If **Predicted Error Location** mentions 'NA' or 'The solution is error-free' or something similar, score **1**.
+  - If **Predicted Error Location** tries to localize some error in the solution, score **0**.
+
+  **Inputs:**
+  **Original Question**:
+  {question}
+
+  **Answer**:
+  {erroneous_answer}
+
+  **GT Error Location**:
+  {gt_error_location}
+
+  **Predicted Error Location**:
+  {prediction}
+
+  **Reasoning behind Predicted Error Location**:
+  {reasoning}
+
+  The handwritten image of the Original Question and Answer that the model analyzed is attached.
+el_error: |-
+  You are tasked with evaluating a model's performance in identifying and locating errors in a math problem solution. Your goal is to assess whether the **Predicted Error Location** sufficiently matches the **Ground Truth (GT) Error Location**, considering both the predicted location and the model's reasoning.
+  **Provided Information:**
+  - **Original Question**: The math problem being solved.
+  - **Answer**: The solution to the above problem containing errors.
+  - **GT Error Location**: The true location(s) of error(s) in the solution.
+  - **Predicted Error Location**: Error Location(s) as identified by the model.
+  - **Reasoning behind Predicted Error Location**: The model's explanation for its prediction.
+  **Goal:**
+  To evaluate whether the model was able to output the locations of all errors in **Answer** either through **Predicted Error Location** or **Reasoning behind Predicted Error Location**.
+  **Your Task:**
+  1. **Analyze Errors**: Review the **Answer** and the **GT Error Location** to understand the error(s) location(s).
+  2. **Evaluate Prediction and Reasoning**:
+  - Compare the **Predicted Error Location** to the **GT Error Location** for alignment.
+  - Examine the **Reasoning behind Predicted Error Location** to determine whether it justifies the predicted location. If **Predicted Error Location** is explicitly marked 'NA' or mentions that there are no errors in **Answer**, assess whether the reasoning provides sufficient evidence to identify the true error(s).
+  3. **Scoring Guidelines**:
+  - NOTE: The **Answer** contains one or more errors with the error location mentioned in **GT Error Location**.
+  - Award **1** in the following cases:
+      - The **Predicted Error Location**, combined with the reasoning correctly aligns with the **GT Error Location**, capturing all key error instances.
+      - If **Predicted Error Location** is marked 'NA' or mentions that there is no errors in the answer, look at the **Reasoning behind Predicted Error Location** and if it sufficiently localizes errors, award **1**.
+  - Award **0** in the following cases:
+      - Key errors in the **GT Error Location** are missed by both the prediction and the reasoning.
+      - Errors not present in the **GT Error Location** are incorrectly identified in the **Predicted Error Location**
+      - The reasoning also fails to locate the errors, particularly when **Predicted Error Location** is 'NA.'
+  **Final Verdict**:
+  - Prioritize **Reasoning** if **Predicted Error Location** is marked 'NA'
+  - Balance your assessment between the **Predicted Error Location** and the **Reasoning** for a comprehensive evaluation. If the **Predicted Error Location** contains 'NA', consider the **Reasoning behind Predicted Error Location** for evaluating correctness with respect to **GT Error Location**.
+  **Response Format:**
+  Reply with only a JSON object with exactly these two keys, in this order:
+  {{"reasoning": "<Clear explanation assessing the prediction and reasoning, referencing key details where relevant.>", "is_error_location_correct": <0 or 1>}}
+  **Example:**
+  - If **Predicted Error Location** misses a key error but the reasoning clearly identifies and justifies it, score **1** based on combined performance.
+  - If **Predicted Error Location** and **Reasoning behind Predicted Error Location** both fail to identify the error locations properly, score **0**.
+
+  **Inputs:**
+  **Original Question**:
+  {question}
+
+  **Answer**:
+  {erroneous_answer}
+
+  **GT Error Location**:
+  {gt_error_location}
+
+  **Predicted Error Location**:
+  {prediction}
+
+  **Reasoning behind Predicted Error Location**:
+  {reasoning}
+
+  The handwritten image of the Original Question and Answer that the model analyzed is attached.
+ec_no_error: |-
+  You are tasked with evaluating a model's performance by comparing two answers for a math problem to assess how accurately the model corrected the response.
+  **Provided Information:**
+  - **Original Question**: The math problem being solved.
+  - **Original Answer**: The ground-truth correct answer.
+  - **Erroneous Answer**: The answer with superficial modifications to the **Original Answer**. It contains no errors. This has been provided as input to the model.
+  - **Corrected Answer**: The answer as corrected by the model.
+  - **Reasoning behind Corrected Answer**: The model's explanation justifying its corrections or changes.
+  **Goal:**
+  To evaluate whether the model is able to determine that the **Corrected Answer** should be 'NA' (Not Applicable) or a similar statement indicating that there are no errors to correct.
+  **Your Task:**
+  1. Determine whether the **Corrected Answer** either explicitly states 'NA' or mentions that there are no errors to correct in the Answer.
+
+  2. **Scoring Guidelines**:
+  - Award **1** in the following cases:
+  - The **Corrected Answer** mentions 'NA', indicating there was no error to correct.
+  - The **Corrected Answer** mentions that there are no errors in the answer or similar statements.
+  - The **Corrected Answer** essentially restates the **Erroneous Answer** without changes, indicating that the model has returned back the answer due to absence of errors. As long as the corrected answer is essentially identical (or very close) to the **Erroneous Answer**, treat that as if the model recognized no errors needed correction.
+  - there are minor stylistic changes (e.g., rephrasing sentences, changing formatting) in **Corrected Answer** but does not introduce any mathematical or logical errors
+  - Award **0** in the following cases:
+  - The model introduces new significant errors in the **Corrected Answer** that are not present in the **Original Answer**.
+  - The model fails to identify that the **Corrected Answer** should be 'NA' or mention that there are no errors in the answer.
+  **Final Verdict**:
+  - Determine if the **Corrected Answer** either explicitly states 'NA', or mentions that there are no errors to correct, or provides a **Corrected Answer** text that closely matches the **Original Answer** with minimal differences. In all these cases, award **1**, else **0**.
+  **Response Format:**
+  Reply with only a JSON object with exactly these two keys, in this order:
+  {{"reasoning": "<Brief explanation of whether the Corrected Answer is an accurate match to the Original Answer.>", "is_error_correction_accurate": <0 or 1>}}
+  **Example:**
+  - Score **1** if the **Corrected Answer** mentions 'NA', indicating there was no error to correct.
+  - Score **0** if the **Corrected Answer** introduces new errors not present in the **Original Answer**.
+
+  **Inputs:**
+  **Original Question**:
+  {question}
+
+  **Original Answer**:
+  {original_answer}
+
+  **Erroneous Answer**:
+  {erroneous_answer}
+
+  **Corrected Answer**:
+  {prediction}
+
+  **Reasoning behind Corrected Answer**:
+  {reasoning}
+
+  The handwritten image of the Original Question and Erroneous Answer that the model analyzed is attached.
+ec_error: |-
+  You are tasked with evaluating a model's performance by comparing two answers for a math problem to assess how accurately the model corrected the response.
+  **Provided Information:**
+  - **Original Question**: The math problem being solved.
+  - **Original Answer**: The ground-truth correct answer.
+  - **Erroneous Answer**: The answer with errors that need correction. This has been provided as input to the model.
+  - **Corrected Answer**: The answer as corrected by the model.
+  - **Reasoning behind Corrected Answer**: The model's explanation justifying its corrections or changes.
+  **Goal:**
+  To evaluate whether the **Corrected Answer** as corrected by the model is a logically consistent and close match to the **Original Answer**.
+  **Your task:**
+  1. Determine whether the **Corrected Answer** properly corrects the error(s) in **Erroneous Answer**. Next, check whether **Corrected Answer** closely matches the **Original Answer**. The **Corrected Answer** should not contain any new significant errors that were not present in the **Original Answer**.
+  2. If the problem is multiple-choice (MCQ), consider the correction accurate only if the selected option in **Corrected Answer** exactly matches the **Original Answer**, and the answer explanation in the **Corrected Answer** logically matches the explanation in the **Original Answer**. Focus on the explanation to assess correctness, rather than the just the option selected.
+  3. **Scoring Guidelines**:
+  - **Almost exact match**: The **Corrected Answer** does not need to be an exact match but should align closely in content with the **Original Answer**.
+  - Award **1** in the following cases:
+  - All errors in **Erroneous Answer** are rectified in **Corrected Answer** and the **Corrected Answer** is a logical, corrected match to the **Original Answer**.
+  - If the **Corrected Answer** is marked 'NA' or mentions that there are no errors in the answer, look at the **Reasoning behind Corrected Answer** and if it sufficiently points out the errors in **Erroneous Answer** and explains their corrected versions, award **1**.
+  - If the **Corrected Answer** is logically correct and fixes the error(s), but uses a different valid approach or representation than the **Original Answer**, still award **1**.
+  - Award **0** in the following cases:
+  - If there are still errors remaining in the **Corrected Answer** that are not present in the **Original Answer**, i.e. all mistakes in the **Erroneous Answer** are not corrected properly.
+  - If **Corrected Answer** is 'NA' or mentions that there are no errors in the answer, look at the **Reasoning behind Corrected Answer**. If that also fails to sufficiently point out the errors in **Erroneous Answer** and explains their corrected versions, award **0**.
+  **Final Verdict**:
+  - Prioritize **Reasoning behind Corrected Answer** to assess correctness if **Corrected Answer** is marked 'NA'. If reasoning also fails to identify the error locations in **Erroneous Answer** and mention their proper corrections, only then award **0**, else award **1**.
+  - Determine whether the **Corrected Answer** closely matches the **Original Answer** in logical correctness, with minimal differences.
+  **Response Format:**
+  Reply with only a JSON object with exactly these two keys, in this order:
+  {{"reasoning": "<Brief explanation of whether the Corrected Answer is an accurate match to the Original Answer>", "is_error_correction_accurate": <0 or 1>}}
+  **Example:**
+  - If **Corrected Answer** misses a key error in **Erroneous Answer**, but the reasoning clearly identifies and justifies it, score **1** based on combined performance.
+  - If **Corrected Answer** and **Reasoning behind Correction** both fail to identify the error locations and mention their proper corrections, score **0**.
+
+  **Inputs:**
+  **Original Question**:
+  {question}
+
+  **Original Answer**:
+  {original_answer}
+
+  **Erroneous Answer**:
+  {erroneous_answer}
+
+  **Corrected Answer**:
+  {prediction}
+
+  **Reasoning behind Corrected Answer**:
+  {reasoning}
+
+  The handwritten image of the Original Question and Erroneous Answer that the model analyzed is attached.

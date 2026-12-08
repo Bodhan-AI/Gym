@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Shared scorer for FERMAT (benchmarks/fermat_{ed,el,ec}): can vision-language models find, localize and correct
+# errors in handwritten math solutions? The policy must be vision-capable.
+#
+# ED rows are graded programmatically (reward = the 0/1 verdict matches has_error; headline = balanced accuracy).
+# EL and EC rows are graded 0/1 by a grader model with the paper's rubrics (prompts/judge.yaml); this base instance
+# has no grader, so the fermat_el / fermat_ec benchmark configs add one (configs/fermat_judge_model.yaml). Grader
+# outages and unparseable verdicts mask the row (never a 0 for the model).
+fermat_resources_server:
+  resources_servers:
+    fermat:
+      entrypoint: app.py
+      domain: knowledge
+      verified: false
+      description: FERMAT handwritten math solutions (images) with injected errors; detect (ED), localize (EL) or correct (EC) the error, ED scored by label match and EL/EC by a grader model
+      value: Measure whether a vision-language model can find, localize and correct errors in handwritten student math
+      judge_prompt_fpath: prompts/judge.yaml
+      judge_sends_image: true
+      judge_structured_output: true
+      judge_parse_attempts: 2
+      judge_endpoint_max_concurrency: 64
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/fermat/data/example.jsonl
+        num_repeats: 1
+
+fermat_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      max_steps: 1
+      resources_server:
+        type: resources_servers
+        name: fermat_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+
+fermat_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: fermat_simple_agent

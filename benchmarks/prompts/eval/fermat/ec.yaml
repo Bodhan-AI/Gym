@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# FERMAT Error Correction (paper: EC, Fig. 26) policy prompt: experiment "3.1" of config.yaml in
+# https://github.com/AI4Bharat/FERMAT (commit ec1d8ac, MIT License), as the authors' code sends it after
+# yaml.safe_load (line folding included). The handwritten image follows the user text as an input_image part,
+# as in the source (steps/Step_*.py). Filled by resources_servers/fermat/conversion.py.
+system: You are a math assistant responsible for evaluating handwritten math problems at the middle or high school level. Your task is to analyze the provided image, which contains a handwritten math Question-Answer pair, and determine whether the solution contains any errors. If an error is present, you are expected to correct the Answer based on the question's requirements. Ensure that your analysis is precise, accurate, and based solely on the information visible in the image. Follow the specific instructions provided, and output your response strictly in the requested format.
+user: 'The image provided contains a handwritten math problem with both a Question and an Answer at a middle or high school level. Your task is to analyze the Answer, identify any errors, and if present, correct the errors in the Answer and return it in the **Corrected Answer LaTeX:** field below.
+
+  Begin by providing a brief explanation of where and why an error is present or absent in the Answer. If the problem is multiple-choice (MCQ), focus on the explanation provided in the Answer rather than the option selected by the student when identifying errors.
+
+  Next, based on your analysis, give the correct Answer in LaTeX format and ensure that the LaTeX Answer is meaningful, logical, and aligns with the instructions in the Question. If the problem is multiple-choice (MCQ), return the full LaTeX Answer with the complete corrected explanation retained as visible in the image, along with the correct option that should have been selected. If no error is present in the Answer, mark ''NA'' in the **Corrected Answer LaTeX:** field.
+
+  Please follow the exact format below without adding any extra information:
+
+  **Reasoning:** <Brief Explanation of Error Presence or Absence> **Corrected Answer LaTeX:** <Complete Corrected LaTeX Answer, or ''NA'' if no error>'

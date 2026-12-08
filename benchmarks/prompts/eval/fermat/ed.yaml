@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# FERMAT Error Detection (paper: ED, Fig. 24) policy prompt: experiment "1.1.2" of config.yaml in
+# https://github.com/AI4Bharat/FERMAT (commit ec1d8ac, MIT License), as the authors' code sends it after
+# yaml.safe_load (line folding included). The handwritten image follows the user text as an input_image part,
+# as in the source (steps/Step_*.py). Filled by resources_servers/fermat/conversion.py.
+# The source YAML wraps this user prompt in stray single quotes; they are removed (the only change).
+system: You are a math assistant responsible for evaluating handwritten math problems at the middle or high school level. Your task is to analyze the given Image, which contains the handwritten math Question-Answer pair, and determine whether the solution contains any errors. Follow the specific instructions provided carefully and output your response strictly in the requested format. Ensure that your evaluation is precise, accurate, and based solely on the information visible in the Image.
+user: 'The image provided contains a handwritten math problem consisting of both a Question and an Answer at a middle or high school level. Your task is to analyze the Answer to determine whether there is any error. Begin by providing a brief reasoning for your analysis, explaining where and why you believe an error is present or absent in the Answer. If the problem is multiple-choice (MCQ), judge the presence or absence of error based only on the explanation given in the Answer, not the option selected by the student.
+
+  After the reasoning, provide a binary output indicating whether an error exists (1 for error, 0 for no error).
+
+
+
+  Please follow the exact format below without adding any extra information:
+
+
+
+  **Reasoning:** <Brief Explanation of Error Presence or Absence>
+
+  **Error:** <0 or 1>'
