@@ -1,0 +1,29 @@
+name: mathvdiagram
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: "Math-Vision Diagrams: draw a MATH-Vision figure as TikZ, SVG or matplotlib code from a text description; the render is scored against the original (2,920 figures; reward CLIP, plus compile rate, DISTS, Edge IoU/F1)"
+modality: text
+licensing: CC-BY-4.0
+authors:
+- Pandita AI (diagram-ai/mathvdiagram)
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: mathvdiagram
+agent_server: simple_agent
+model_server: policy_model
+datasets:
+- name: mathvdiagram
+  type: benchmark
+  jsonl_fpath: benchmarks/mathvdiagram/data/mathvdiagram_benchmark.jsonl
+  prepare_script: benchmarks/mathvdiagram/prepare.py
+  num_repeats: 1
+canonical_split: test
+prompt_source: prepared
+lifecycle: active

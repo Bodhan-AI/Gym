@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# MathVDiagram (Math-Vision Diagrams, arXiv 2608.08964): 2,920 "Draw ..." descriptions of MATH-Vision figures. The
+# policy answers with TikZ, SVG or matplotlib code; the render is scored against the original figure. Reward = CLIP;
+# compile rate, DISTS and Edge IoU/F1 are reported too. Needs MATHVDIAGRAM_RENDERER_ROOTFS (see the README).
+#
+#   gym eval prepare --benchmark mathvdiagram
+config_paths:
+  - resources_servers/mathvdiagram/configs/mathvdiagram.yaml
+
+mathvdiagram_resources_server:
+  resources_servers:
+    mathvdiagram:
+      datasets:
+      - name: mathvdiagram
+        type: benchmark
+        jsonl_fpath: benchmarks/mathvdiagram/data/mathvdiagram_benchmark.jsonl
+        prepare_script: benchmarks/mathvdiagram/prepare.py
+        num_repeats: 1
+        license: Creative Commons Attribution 4.0 International

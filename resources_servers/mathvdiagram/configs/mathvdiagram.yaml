@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# MathVDiagram: the policy writes TikZ, SVG or Python (matplotlib) code for a "Draw ..." description of a MATH-Vision
+# figure. The code is compiled in an isolated namespace sandbox over the unpacked renderer image and the render is
+# scored against the original figure with CLIP, DISTS, Edge IoU and Edge F1. reward = CLIP (0 when nothing renders).
+# Sandbox and scorer failures mask the row; compile failures are zeros.
+#
+# Set MATHVDIAGRAM_RENDERER_ROOTFS to the unpacked renderer image (sandbox_image/README.md). Set
+# MATHVDIAGRAM_ARTIFACT_DIR to keep each rollout's code, render and compile log.
+mathvdiagram_resources_server:
+  resources_servers:
+    mathvdiagram:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Draw a MATH-Vision figure as TikZ, SVG or matplotlib code from its text description; the compiled render is scored against the original figure (CLIP reward, plus DISTS and edge IoU/F1)
+      value: Measure whether a model can turn a description of a mathematical diagram into code that draws it
+      renderer_rootfs: ${oc.env:MATHVDIAGRAM_RENDERER_ROOTFS}
+      artifact_dir: ${oc.env:MATHVDIAGRAM_ARTIFACT_DIR,null}
+      run_preflight: true
+      render_concurrency: 4
+      metrics_concurrency: 2
+      torch_threads: 4
+      clip_model: openai/clip-vit-base-patch32
+      clip_revision: 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268
+      tikz_timeout_s: 60
+      pdftoppm_timeout_s: 15
+      svg_timeout_s: 60
+      python_timeout_s: 30
+      memory_limit_gib: 8
+      workspace_size_mib: 2048
+      inconclusive_verification_retries: 1
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/mathvdiagram/data/example.jsonl
+        num_repeats: 1
+
+mathvdiagram_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      max_steps: 1
+      resources_server:
+        type: resources_servers
+        name: mathvdiagram_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+
+mathvdiagram_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: mathvdiagram_simple_agent
