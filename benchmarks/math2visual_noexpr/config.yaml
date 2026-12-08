@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Math2Visual visual-language generation, prompt WITHOUT the solution expression in the prompt: 1,234 ASDiv grade 1-3 word problems.
+# Structure only: reward = Logic Match (c); Logic Match variants and tree edit distances as metrics. No grader.
+# For the rendered-visual track as well, use math2visual_noexpr/config_grader.
+#
+#   gym eval prepare --benchmark math2visual_noexpr
+config_paths:
+  - resources_servers/math2visual/configs/math2visual.yaml
+
+math2visual_noexpr_resources_server:
+  _inherit_from: math2visual_resources_server
+  resources_servers:
+    math2visual:
+      datasets:
+      - name: math2visual_noexpr
+        type: benchmark
+        jsonl_fpath: benchmarks/math2visual_noexpr/data/math2visual_noexpr_benchmark.jsonl
+        prepare_script: benchmarks/math2visual_noexpr/prepare.py
+        num_repeats: 1
+        license: Creative Commons Attribution 4.0 International
+
+math2visual_noexpr_simple_agent:
+  _inherit_from: math2visual_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: math2visual_noexpr_resources_server
+
+math2visual_noexpr_environment_server:
+  _inherit_from: math2visual_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: math2visual_noexpr_simple_agent

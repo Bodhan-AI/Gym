@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Math2Visual, prompt WITH the solution expression (the dataset's Formula) in the prompt, scored on structure AND on the rendered Formal visual: the same rows and reward
+# (Logic Match (c)) as math2visual_expr, plus a vision grader model's 1-5 scores on the paper's four criteria and five
+# error flags. Set MATH2VISUAL_JUDGE_BASE_URL and MATH2VISUAL_JUDGE_MODEL for the grader
+# (resources_servers/math2visual/configs/math2visual_judge_model.yaml). The server downloads the authors' icon set
+# (eth-lre/math2visual@8c42a2c, about 47 MB) on first start unless icons_dir points at a copy.
+#
+#   gym eval prepare --benchmark math2visual_expr/config_grader
+config_paths:
+  - resources_servers/math2visual/configs/math2visual.yaml
+  - resources_servers/math2visual/configs/math2visual_judge_model.yaml
+
+math2visual_expr_resources_server:
+  _inherit_from: math2visual_resources_server
+  resources_servers:
+    math2visual:
+      judge_model_server:
+        type: responses_api_models
+        name: math2visual_judge_model
+      judge_chat_create_params:
+        messages: []
+        temperature: 0.0
+        max_tokens: 4096
+      datasets:
+      - name: math2visual_expr
+        type: benchmark
+        jsonl_fpath: benchmarks/math2visual_expr/data/math2visual_expr_benchmark.jsonl
+        prepare_script: benchmarks/math2visual_expr/prepare.py
+        num_repeats: 1
+        license: Creative Commons Attribution 4.0 International
+
+math2visual_expr_simple_agent:
+  _inherit_from: math2visual_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        name: math2visual_expr_resources_server
+
+math2visual_expr_environment_server:
+  _inherit_from: math2visual_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: math2visual_expr_simple_agent

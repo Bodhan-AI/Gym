@@ -1,0 +1,15 @@
+renderer/formal.py is adapted from the Math2Visual repository:
+
+  Source:   https://github.com/eth-lre/math2visual
+  File:     generate_visual_formal.py
+  Revision: 8c42a2c88e8341987a1d7d1c53d451b34ec588d4
+  Authors:  Junling Wang et al. (Math2Visual, Findings of ACL 2025)
+  License:  Apache License 2.0, as stated in the repository README ("This work is licensed under the Apache
+            License 2.0", https://www.apache.org/licenses/LICENSE-2.0). The repository contains no LICENSE file at
+            this revision. The paper's Appendix I.2 "Terms of Use" adds that the code and datasets "shall not be
+            used for commercial purposes without prior written consent from the authors".
+
+The changes are listed in the module docstring of renderer/formal.py and marked "# Gym:" in the code.
+
+The icon set the renderer draws (svg_dataset/ in the same repository and revision, 1,549 SVG files) is not
+redistributed with Gym: setup_icons.py downloads it at server start into a gitignored cache.

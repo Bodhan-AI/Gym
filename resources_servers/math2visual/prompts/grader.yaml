@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Grader prompt for the Math2Visual visual track. The paper (Wang et al., Findings of ACL 2025) had human raters score
+# visuals 1-5 on four criteria (Section 3.7) and tag five error types (Section 5.5, Table 3); it published no rubric
+# prompt. The criterion definitions and error-type definitions below are quoted from the paper. The 1/3/5 anchors,
+# the description of the Formal design, the placeholder-icon note and the JSON format are this port's.
+#
+# The grader message is: before_images, reference_label, <reference image>, candidate_label, <candidate image>,
+# after_images. {question} is filled with the math word problem.
+before_images: |-
+  You are an experienced primary-school mathematics teacher. You will evaluate a visual meant to help Grade 1-3 students understand and solve a math word problem.
+
+  The visual uses the "Formal" design of Math2Visual. Each quantity is a box: small quantities are drawn as that many item icons, large or fractional quantities as one icon with the number written on it. A box is labelled above with its container (for example the owner, place or time) and, where needed, an attribute. Boxes are joined by operation symbols (+, -, x, ÷), followed by an equals sign and a question mark for the unknown. A comparison is drawn as a balance scale with one side on each pan.
+
+  Math word problem:
+  {question}
+
+  You are given two images. The REFERENCE is an expert-annotated visual for this problem in the same design: it is a correct example, but other correct visuals may use different icons, labels, layout, or a different order for the two sides of an addition or multiplication. The CANDIDATE is the visual you must evaluate. Judge the CANDIDATE against the problem; use the REFERENCE to understand the design and what a correct visual contains.
+
+  If an item is drawn as a grey dashed box with a word written in it, that is a placeholder used when no icon exists for the entity; read it as an icon of the entity named in it.
+reference_label: "REFERENCE visual:"
+candidate_label: "CANDIDATE visual:"
+after_images: |-
+  Score the CANDIDATE on each criterion with an integer from 1 to 5. Scores 2 and 4 lie between the anchors.
+
+  accuracy: how accurately the quantity of entities and relationships between entities in the visual reflect the math word problem.
+    5 = every quantity and every relationship (which operation, and which quantity goes where) matches the problem.
+    3 = mostly right, but one quantity or one relationship is wrong.
+    1 = the quantities or the core relationship are mostly wrong or contradict the problem.
+
+  completeness: whether all elements necessary for solving the math word problem, including entities, quantities, mathematical relationships, and contextual cues that affect problem interpretation, are present in the visual.
+    5 = everything needed to solve the problem is present.
+    3 = one necessary element is missing.
+    1 = most necessary elements are missing.
+
+  clarity: how easily students can interpret the visual without confusion or ambiguity. This includes clear distinctions between entities, appropriate use of labels and unambiguous spatial arrangements.
+    5 = a student can read it at once, with nothing ambiguous.
+    3 = readable with some effort: an ambiguous label, an unclear icon, or a crowded or confusing arrangement.
+    1 = confusing or misleading.
+
+  cognitive_load: whether the visual minimizes unnecessary cognitive load caused by distractions or redundant details that do not contribute to problem-solving.
+    5 = nothing irrelevant or redundant.
+    3 = some redundant or distracting details.
+    1 = dominated by irrelevant or redundant details.
+
+  Then mark each error type true if the CANDIDATE has it, otherwise false:
+  quantity_error: an incorrect number of entities.
+  relation_error: incorrect mathematical relationships between containers.
+  structural_misalignment: the visual does not align structurally with the design shown in the REFERENCE, featuring misaligned elements or disorganized groupings.
+  missing_visual_item: the visual is missing necessary entities for solving the math word problem.
+  missing_contextual_cue: the visual lacks essential contextual cues for solving the math word problem.
+
+  Reply with one JSON object and nothing else:
+  {{"reasoning": "<brief justification>", "accuracy": <1-5>, "completeness": <1-5>, "clarity": <1-5>, "cognitive_load": <1-5>, "quantity_error": <true|false>, "relation_error": <true|false>, "structural_misalignment": <true|false>, "missing_visual_item": <true|false>, "missing_contextual_cue": <true|false>}}

@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Shared scorer for Math2Visual (benchmarks/math2visual_{expr,noexpr}): turn a Grade 1-3 math word problem into the
+# paper's "visual language" (VL). Text in, text out.
+#
+# Structure (always, programmatic): reward = Logic Match (c), tree with addition/multiplication inputs in any order,
+# quantities compared with math-verify; plus two other Logic Match readings and three tree edit distances.
+# Visual (only with a grader): the VL is drawn with the authors' Formal renderer and a vision grader model scores it
+# 1-5 on the paper's four criteria against the dataset's gold visual. This base instance has no grader; add one with
+# configs/math2visual_judge_model.yaml and judge_model_server (see benchmarks/math2visual_expr/config.yaml). Grader
+# outages and unparseable verdicts mask the row (never a 0 for the model).
+math2visual_resources_server:
+  resources_servers:
+    math2visual:
+      entrypoint: app.py
+      domain: math
+      verified: false
+      description: Math2Visual math word problems (ASDiv grades 1-3) to the paper's visual language, scored by Logic Match and tree edit distance against the gold annotation, optionally rendered and graded 1-5 by a vision grader model
+      value: Measure whether a model can turn a math word problem into a structured, renderable description of a pedagogical visual
+      max_vl_nodes: 256
+      max_concurrent_subprocesses: 16
+      quantity_check_timeout_seconds: 60.0
+      math_verify_timeout_seconds: 5
+      judge_prompt_fpath: prompts/grader.yaml
+      judge_structured_output: true
+      judge_parse_attempts: 2
+      judge_endpoint_max_concurrency: 64
+      icons_dir: null
+      icons_auto_download: true
+      render_timeout_seconds: 120.0
+      max_svg_bytes: 256000000
+      max_render_side_pixels: 8192
+      max_render_pixels: 33554432
+      grader_image_max_side: 4096
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/math2visual/data/example.jsonl
+        num_repeats: 1
+
+math2visual_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      max_steps: 1
+      resources_server:
+        type: resources_servers
+        name: math2visual_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+
+math2visual_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: math2visual_simple_agent

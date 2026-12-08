@@ -1,0 +1,29 @@
+name: math2visual_expr
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: math
+description: "Math2Visual: write the paper's visual language for a grade 1-3 math word problem, prompt WITH the solution expression (the dataset's Formula) in the prompt; reward = Logic Match against the gold annotation, plus tree edit distance and an optional vision-graded rendered visual (1,234 problems)"
+modality: text
+licensing: CC-BY-4.0
+authors:
+- eth-lre
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: math2visual
+agent_server: simple_agent
+model_server: policy_model
+datasets:
+- name: math2visual_expr
+  type: benchmark
+  jsonl_fpath: benchmarks/math2visual_expr/data/math2visual_expr_benchmark.jsonl
+  prepare_script: benchmarks/math2visual_expr/prepare.py
+  num_repeats: 1
+canonical_split: train
+prompt_source: prepared
+lifecycle: active
