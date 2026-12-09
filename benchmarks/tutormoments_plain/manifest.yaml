@@ -1,0 +1,29 @@
+name: tutormoments_plain
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Tutor Moments (AI2, When Help is Unhelpful): write the next tutor turn at 520 teacher-annotated key moments of real K-12 math tutoring transcripts (260 call for scaffolding, 260 for a push for rigor), plain tutor prompt, 1 tutor turn; scored later by the authors'' LM pipeline (appropriate scaffolding, appropriate rigor, avoids over-scaffolding).'
+modality: text
+licensing: CC-BY-4.0
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: tutormoments_plain
+  type: benchmark
+  jsonl_fpath: benchmarks/tutormoments_plain/data/tutormoments_plain_benchmark.jsonl
+  prepare_script: benchmarks/tutormoments_plain/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active

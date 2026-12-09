@@ -1,0 +1,33 @@
+# Free-text verifier shared by the tutoring benchmarks whose answer is a reply, solution or question list
+# (MathTutorBench, MathDial, CoMTA, TutorBench, EduBench, Bridge replies, Tutor Moments).
+tutor_reply_resources_server:
+  resources_servers:
+    tutor_reply:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Keeps a tutoring reply (thinking removed, stop strings applied) and scores it by code where the paper does, else leaves it for a judge
+
+tutor_reply_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: tutor_reply_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/tutor_reply/data/example.jsonl
+        num_repeats: 1
+
+tutor_reply_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: tutor_reply_simple_agent
