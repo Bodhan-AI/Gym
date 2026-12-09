@@ -1,0 +1,29 @@
+name: mathdebugger
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'MathDebugger (arXiv 2502.19058): detect whether a math question or answer is wrong and classify its error type, on GSM8K-based and MATH-based splits.'
+modality: text
+licensing: unknown
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: mathdebugger
+  type: benchmark
+  jsonl_fpath: benchmarks/mathdebugger/data/mathdebugger_benchmark.jsonl
+  prepare_script: benchmarks/mathdebugger/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
