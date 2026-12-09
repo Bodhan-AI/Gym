@@ -1,0 +1,29 @@
+name: mathdial
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'MathDial (Macina et al., Findings of EMNLP 2023), tutor response generation (Table 3): write each of the 3,699 teacher turns of the 599 test dialogues given the dialogue before it; sBLEU against the real turn and knowledge F1 against the problem.'
+modality: text
+licensing: CC-BY-4.0
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: mathdial
+  type: benchmark
+  jsonl_fpath: benchmarks/mathdial/data/mathdial_benchmark.jsonl
+  prepare_script: benchmarks/mathdial/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
