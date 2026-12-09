@@ -1,0 +1,29 @@
+name: comta
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'CoMTA (Khan Academy, Evaluating LLM-Based Math Tutoring): write the next tutor turn after a student''s mathematical claim in 188 real tutoring conversations; scored later by a judge asking whether the reply flags a mistake, against the label.'
+modality: text
+licensing: LicenseRef-Khan-Academy-Evaluation-Dataset-License
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: comta
+  type: benchmark
+  jsonl_fpath: benchmarks/comta/data/comta_benchmark.jsonl
+  prepare_script: benchmarks/comta/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
