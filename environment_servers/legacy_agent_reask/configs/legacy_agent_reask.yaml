@@ -1,0 +1,15 @@
+legacy_agent_reask_environment_server:
+  environment_servers:
+    legacy_agent_reask:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: ???
+      # Calls per episode, the first one included, while the verifier answers `reask: true`.
+      max_attempts: 5
+      # Required by BaseEnvironmentServerConfig. A relay applies none of them but the episode
+      # deadline, which bounds all attempts of a `/run` together (six hours, like the other Environment Servers).
+      max_concurrent_episodes: null
+      queue_timeout_seconds: null
+      default_episode_timeout_seconds: 21600
+      cleanup_timeout_seconds: 180

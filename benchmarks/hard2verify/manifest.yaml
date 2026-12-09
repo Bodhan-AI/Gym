@@ -1,0 +1,29 @@
+name: hard2verify
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Hard2Verify (Salesforce, arXiv 2510.13744): step-level verification of frontier-model proofs; per-step yes/no verdicts and the index of the first wrong step.'
+modality: text
+licensing: CC-BY-NC-4.0
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: hard2verify
+  type: benchmark
+  jsonl_fpath: benchmarks/hard2verify/data/hard2verify_benchmark.jsonl
+  prepare_script: benchmarks/hard2verify/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
