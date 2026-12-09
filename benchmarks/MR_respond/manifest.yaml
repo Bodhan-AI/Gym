@@ -1,0 +1,29 @@
+name: MR_respond
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'MRBench response generation (Maurya et al., NAACL 2025): write the next one-sentence tutor response after a student''s mistake in 200 dialogues (55 Bridge, 145 MathDial) with the paper''s Figure 2 prompts; scored later on the 8 pedagogical dimensions (DAMR).'
+modality: text
+licensing: CC-BY-SA-4.0
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: MR_respond
+  type: benchmark
+  jsonl_fpath: benchmarks/MR_respond/data/MR_respond_benchmark.jsonl
+  prepare_script: benchmarks/MR_respond/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active

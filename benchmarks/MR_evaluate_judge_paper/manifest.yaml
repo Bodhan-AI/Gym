@@ -1,0 +1,29 @@
+name: MR_evaluate_judge_paper
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'MRBench task 2 (Maurya et al., NAACL 2025) with the paper''s own LLM-critic prompt (Figure 6): score human and AI tutor responses 1-3 on 8 pedagogical dimensions against the human labels.'
+modality: text
+licensing: CC-BY-SA-4.0
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: MR_evaluate_judge_paper
+  type: benchmark
+  jsonl_fpath: benchmarks/MR_evaluate_judge_paper/data/MR_evaluate_judge_paper_benchmark.jsonl
+  prepare_script: benchmarks/MR_evaluate_judge_paper/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
