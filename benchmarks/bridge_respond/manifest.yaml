@@ -1,0 +1,29 @@
+name: bridge_respond
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Bridge (Wang et al., NAACL 2024), response generation: write the tutor''s next message after a student mistake, with no decisions, the expert''s decisions or the authors'' random decisions in the prompt; scored later by a judge (the paper used human pairwise ratings).'
+modality: text
+licensing: MIT
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: bridge_respond
+  type: benchmark
+  jsonl_fpath: benchmarks/bridge_respond/data/bridge_respond_benchmark.jsonl
+  prepare_script: benchmarks/bridge_respond/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active

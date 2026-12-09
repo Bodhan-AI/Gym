@@ -1,0 +1,29 @@
+name: bridge_judge
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Bridge judge validation (arXiv 2310.10648): the model under test is the judge. It compares the 1,520 tutor replies of the paper''s Table 1 (12 model x decision-condition rows + expert rewrites, from the authors'' saved outputs) with the original tutor reply on Appendix E''s four rater questions, both A/B orders (3,040 rows); its row means are compared with the paper''s human pairwise ratings.'
+modality: text
+licensing: MIT
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: bridge_judge
+  type: benchmark
+  jsonl_fpath: benchmarks/bridge_judge/data/bridge_judge_benchmark.jsonl
+  prepare_script: benchmarks/bridge_judge/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active

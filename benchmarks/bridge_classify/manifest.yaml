@@ -1,0 +1,29 @@
+name: bridge_classify
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Bridge (Wang et al., NAACL 2024), decision classification: predict the expert''s student-error type, remediation strategy and intention for a tutoring conversation snippet, with the authors'' zero-shot prompts (arXiv v1 Tasks A and B).'
+modality: text
+licensing: MIT
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: bridge_classify
+  type: benchmark
+  jsonl_fpath: benchmarks/bridge_classify/data/bridge_classify_benchmark.jsonl
+  prepare_script: benchmarks/bridge_classify/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
