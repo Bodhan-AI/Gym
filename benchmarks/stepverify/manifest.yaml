@@ -1,0 +1,29 @@
+name: stepverify
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Step-level verification of flawed student math solutions (Daheim et al., EMNLP 2024): find the first wrong step, or judge the whole solution correct or incorrect, with and without the reference solution.'
+modality: text
+licensing: CC-BY-4.0
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: stepverify
+  type: benchmark
+  jsonl_fpath: benchmarks/stepverify/data/stepverify_benchmark.jsonl
+  prepare_script: benchmarks/stepverify/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active

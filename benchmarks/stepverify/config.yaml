@@ -1,0 +1,27 @@
+config_paths:
+- resources_servers/tutor_label_match/configs/tutor_label_match.yaml
+
+stepverify_agent:
+  _inherit_from: tutor_label_match_simple_agent
+  responses_api_agents:
+    simple_agent:
+      resources_server:
+        type: resources_servers
+        name: tutor_label_match_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+      datasets:
+      - name: stepverify
+        type: benchmark
+        jsonl_fpath: benchmarks/stepverify/data/stepverify_benchmark.jsonl
+        prepare_script: benchmarks/stepverify/prepare.py
+        prompt_config: null
+        num_repeats: 1
+
+stepverify_environment_server:
+  _inherit_from: tutor_label_match_environment_server
+  environment_servers:
+    legacy_agent:
+      agent_server:
+        name: stepverify_agent

@@ -1,0 +1,33 @@
+# Label-match verifier shared by the code-scored tutoring benchmarks (Hard2Verify, StepVerify,
+# MathDebugger, math-misconceptions, MRBench evaluate, Bridge classification).
+tutor_label_match_resources_server:
+  resources_servers:
+    tutor_label_match:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Parses a label from the answer and scores it against a gold label, with per-task accuracy, macro-F1 and balanced F1
+
+tutor_label_match_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: tutor_label_match_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+      datasets:
+      - name: example
+        type: example
+        jsonl_fpath: resources_servers/tutor_label_match/data/example.jsonl
+        num_repeats: 1
+
+tutor_label_match_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: tutor_label_match_simple_agent
