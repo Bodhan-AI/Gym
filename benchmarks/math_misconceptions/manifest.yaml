@@ -1,0 +1,29 @@
+name: math_misconceptions
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'math-misconceptions / MaE (Otero et al., arXiv 2412.03765): diagnose which of 55 middle-school math misconceptions explains a wrong answer, from one labelled example per misconception.'
+modality: text
+licensing: MIT
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: math_misconceptions
+  type: benchmark
+  jsonl_fpath: benchmarks/math_misconceptions/data/math_misconceptions_benchmark.jsonl
+  prepare_script: benchmarks/math_misconceptions/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
