@@ -1,0 +1,29 @@
+name: tutorbench_text
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'TutorBench (Scale AI, arXiv 2510.02663), the 662 samples without images, for text-only models: write one tutor response; scored later by a judge against each sample''s rubric.'
+modality: text
+licensing: unknown
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: tutorbench_text
+  type: benchmark
+  jsonl_fpath: benchmarks/tutorbench_text/data/tutorbench_text_benchmark.jsonl
+  prepare_script: benchmarks/tutorbench_text/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
