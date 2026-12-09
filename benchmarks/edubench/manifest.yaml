@@ -1,0 +1,29 @@
+name: edubench
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'EduBench (arXiv 2505.16160): answer 198 education requests (99 English, 99 Chinese) across 9 scenarios such as grading, error correction, emotional support and question generation; scored later by a judge on 3-8 scenario criteria from 1 to 10.'
+modality: text
+licensing: MIT
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_reply
+agent_server: simple_agent
+datasets:
+- name: edubench
+  type: benchmark
+  jsonl_fpath: benchmarks/edubench/data/edubench_benchmark.jsonl
+  prepare_script: benchmarks/edubench/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active

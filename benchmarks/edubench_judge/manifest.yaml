@@ -1,0 +1,29 @@
+name: edubench_judge
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'EduBench judge agreement (arXiv 2505.16160): the model under test is the judge. It scores the 990 answers of the paper''s test set (198 items x 5 generation models) on each item''s 3-8 criteria from 1 to 10 with the paper''s judge prompt; compared with the paper''s four LLM judges per item and with its human evaluation tables.'
+modality: text
+licensing: MIT
+authors:
+- Ananya
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: tutor_label_match
+agent_server: simple_agent
+datasets:
+- name: edubench_judge
+  type: benchmark
+  jsonl_fpath: benchmarks/edubench_judge/data/edubench_judge_benchmark.jsonl
+  prepare_script: benchmarks/edubench_judge/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: benchmark
+prompt_source: prepared
+lifecycle: active
