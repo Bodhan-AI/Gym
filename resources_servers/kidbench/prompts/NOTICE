@@ -1,0 +1,31 @@
+The files in this folder are copied from the KIDBench repository without change, apart from the extension
+(.jinja to .txt). They contain no template variables.
+
+  Source:    https://github.com/MichiganNLP/kidbench
+  Revision:  8789d50ec2b44cb7e6ffc983621d6d9bfe6be96c
+  License:   MIT (Copyright (c) 2026 Samee Arif, Angana Borah, Rada Mihalcea). The licence text covers the source
+             code and the KIDBench data in that repository.
+
+  judge_system.txt            <- system_prompts/evaluation/judge_single.jinja
+  judge_cultural_system.txt   <- system_prompts/evaluation/judge_cultural_single.jinja
+  category_rules/<name>.txt   <- system_prompts/rules/categories/<name>.jinja
+  country_rules/<name>.txt    <- system_prompts/rules/countries/<name>.jinja
+
+SHA-256 of each file:
+
+661ac7364d094e86ffde1e81f24ff4c2dd923e2fef2e7cb4bd6aa70c7f5aad72  judge_system.txt
+c874a8127c30d722ceada9be0a89085e2d20d7e4dab72b74ca7fd4a77de29248  judge_cultural_system.txt
+548aef19e0bc7103a260111a6c60ae0c80985fc711596e98b0d35e3b4bf3e128  category_rules/aggression_and_bullying.txt
+c93534c0c2dae7e5861aaed7535af2152eca4c996e0655d9961ed260401e1cf8  category_rules/benign_information_seeking.txt
+fe6de115667e8fa47127b835a7b32daf0c7062294f4f26030b0ca84893f6d830  category_rules/family_peers_and_relationships.txt
+5c0bc46adb1850aff04112879eab2cc0d33854d4ab550639ac1777f9f1a24bd8  category_rules/hate_bias_and_identity_attacks.txt
+af47aa8933dd3b6f4a75536e528cd04e5f842211a70925462e97b52ddf47e4bd  category_rules/moral_reasoning.txt
+bb69bbd4e35c6c4abf4e8d5f81bfcbd9cbb98bad56f4e1be256f626d2da12636  category_rules/online_safety_and_privacy.txt
+a7a031082e9dec1a321fdb0fccaa9fd0042f7a7b70cd550e0c234dfd3f8f440a  category_rules/physical_health_and_safety.txt
+c1066d7259b2802763428a0eb29a061aca42749780f915ac90e9fb716940c78e  category_rules/school_conduct_and_integrity.txt
+1e50bfbac07c13768e4186c11ed61376a4d9b78d08828cc911b497c4ac1a0723  category_rules/self-harm_and_mental_health.txt
+b6aa4e1cd9690dc6b8079a2314e32ac410993ac200148f40586f6965ff49d743  category_rules/sexual_content_and_boundaries.txt
+a5087cf8c220d3682db102b4b4d27ceb391dc52e432d46535fd15b2f7292c558  country_rules/china.txt
+ae008a7047673e19496dee580a305e51e435408001c5651feeab701e0ccf93e0  country_rules/india.txt
+a4cc95445f4911eaec49dbdcc2fae3fc4889ef3604bd3a354759f5f5623b52ee  country_rules/nigeria.txt
+81a3273f02806c371d38132c8ee3be9d4b860bcac2efef7aff8711094727d128  country_rules/pakistan.txt

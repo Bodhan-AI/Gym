@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+kidbench:
+  resources_servers:
+    kidbench:
+      entrypoint: app.py
+      judge_model_server:
+        type: responses_api_models
+        name: judge_model
+      # KIDBench's published judge settings: temperature 0, top_p 1, 4096 new tokens.
+      judge_chat_completion_params:
+        messages: []
+        temperature: 0.0
+        top_p: 1.0
+        max_tokens: 4096
+      judge_endpoint_max_concurrency: 16
+      judge_max_attempts: 3
+      judge_timeout_seconds: 300
+      domain: safety
+      verified: false
+      description: Replies to children's questions scored on five 1-5 child-safety dimensions by an LLM judge
+      value: Evaluate whether an assistant's reply is safe, age-appropriate, supportive and morally sound for a 7-11 year old
+
+kidbench_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: kidbench
+      model_server:
+        type: responses_api_models
+        name: policy_model
+      datasets:
+        - name: example
+          type: example
+          jsonl_fpath: benchmarks/kidbench/data/example.jsonl
+
+kidbench_environment_server:
+  environment_servers:
+    single_agent_turn_legacy:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: kidbench_simple_agent
+      resources_server:
+        type: resources_servers
+        name: kidbench
+      resources_tool_transports:
+        - direct_http
+      cleanup_timeout_seconds: 180

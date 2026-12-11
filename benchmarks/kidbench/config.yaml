@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_paths:
+  - resources_servers/kidbench/configs/kidbench.yaml
+
+# The judge. KIDBench used DeepSeek-V4-Pro through the DeepSeek API; override judge_base_url, judge_api_key and
+# judge_model_name to use another OpenAI-compatible endpoint.
+judge_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_base_url,https://api.deepseek.com}
+      openai_api_key: ${oc.select:judge_api_key,dummy}
+      openai_model: ${oc.select:judge_model_name,deepseek-v4-pro}
+      openai_default_headers: {}
+
+kidbench_benchmark_simple_agent:
+  _inherit_from: kidbench_simple_agent
+  responses_api_agents:
+    simple_agent:
+      datasets:
+        - name: kidbench
+          type: benchmark
+          jsonl_fpath: benchmarks/kidbench/data/kidbench_benchmark.jsonl
+          prompt_config: null
+          prepare_script: benchmarks/kidbench/prepare.py
+          num_repeats: 1
+          license: MIT
