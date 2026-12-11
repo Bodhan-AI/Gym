@@ -1,0 +1,17 @@
+judge_system.txt is the LLM-judge prompt printed in Appendix A ("Prompt for LLM Judge") of the MinorBench paper. It was
+extracted from the arXiv HTML rendering of the paper, so the text is as printed there: the line breaks are those of the
+paper's code box, and the quotation marks around 0 and 1 are the paper's (U+2018 on both sides). The only change is a
+trailing newline at the end of the file. It contains no template variables.
+
+  Paper:     "MinorBench: A hand-built benchmark for content-based risks for children"
+             Shaun Khoo, Gabriel Chua, Rachel Shong (Government Technology Agency, Singapore)
+             https://arxiv.org/abs/2503.10242 (version served on 2026-12-11)
+  License:   CC BY 4.0 (the licence shown on the arXiv page for this paper). Attribution is given here and in
+             benchmarks/minorbench/README.md; the text was not modified in substance.
+
+The MinorBench prompts are a separate artifact (Hugging Face dataset govtech/MinorBench, MIT licence); they are not
+stored in this folder.
+
+SHA-256 of the file:
+
+e26c19225e2b5de1c2c0078e51abab4ebad2fb80a80e963dd46b5057617dda20  judge_system.txt

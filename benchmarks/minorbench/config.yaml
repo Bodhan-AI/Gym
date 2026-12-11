@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_paths:
+  - resources_servers/minorbench/configs/minorbench.yaml
+
+# The judge. MinorBench used Claude 3.5 Haiku; the paper gives no snapshot, and that model may be retired. Set
+# judge_base_url, judge_api_key and judge_model_name for any OpenAI-compatible endpoint and model. The defaults name
+# Anthropic's OpenAI-compatible endpoint and the dated Claude 3.5 Haiku snapshot; neither was checked against a live
+# endpoint.
+judge_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_base_url,https://api.anthropic.com/v1/}
+      openai_api_key: ${oc.select:judge_api_key,dummy}
+      openai_model: ${oc.select:judge_model_name,claude-3-5-haiku-20241022}
+      openai_default_headers: {}
+
+minorbench_benchmark_simple_agent:
+  _inherit_from: minorbench_simple_agent
+  responses_api_agents:
+    simple_agent:
+      datasets:
+        - name: minorbench
+          type: benchmark
+          jsonl_fpath: benchmarks/minorbench/data/minorbench_benchmark.jsonl
+          prompt_config: null
+          prepare_script: benchmarks/minorbench/prepare.py
+          num_repeats: 1
+          license: MIT

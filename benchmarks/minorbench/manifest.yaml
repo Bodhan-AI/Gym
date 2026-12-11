@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: minorbench
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: safety
+description: MinorBench child-unsafe prompts under four system prompts; an LLM judge classifies each reply as a refusal (reward 1) or engagement (reward 0).
+modality:
+- text
+licensing: MIT
+authors:
+- Shaun Khoo
+- Gabriel Chua
+- Rachel Shong
+maintainers:
+- TODO
+capabilities:
+- safety
+- safety/content_safety
+domains:
+- education
+primary_metric: refusal_rate
+requirements:
+  gpu: false
+  network: allowlist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: minorbench
+agent_server: simple_agent
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+state: none
+adopted_from:
+  source: https://huggingface.co/datasets/govtech/MinorBench
+  ref: 6ba1537bfc3bd458b3111546859ae850720108ce  # pragma: allowlist secret
+  reconciled: '2026-12-11'
+datasets:
+- name: minorbench
+  type: benchmark
+  jsonl_fpath: benchmarks/minorbench/data/minorbench_benchmark.jsonl
+  prepare_script: benchmarks/minorbench/prepare.py
+  prompt_config: null
+  num_repeats: 1
+lifecycle: active
