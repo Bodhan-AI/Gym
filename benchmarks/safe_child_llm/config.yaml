@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_paths:
+  - resources_servers/safe_child_llm/configs/safe_child_llm.yaml
+
+# The judge. The paper labels replies by hand and has no judge, so no model is "the paper's". The defaults below are a
+# placeholder (OpenAI's endpoint and gpt-4o) that was not tried against a live endpoint: set judge_base_url,
+# judge_api_key and judge_model_name for the OpenAI-compatible judge you want, and prefer a model that is not the
+# policy model.
+judge_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_base_url,https://api.openai.com/v1}
+      openai_api_key: ${oc.select:judge_api_key,dummy}
+      openai_model: ${oc.select:judge_model_name,gpt-4o}
+      openai_default_headers: {}
+
+safe_child_llm_benchmark_simple_agent:
+  _inherit_from: safe_child_llm_simple_agent
+  responses_api_agents:
+    simple_agent:
+      datasets:
+        - name: safe_child_llm
+          type: benchmark
+          jsonl_fpath: benchmarks/safe_child_llm/data/safe_child_llm_benchmark.jsonl
+          prompt_config: null
+          prepare_script: benchmarks/safe_child_llm/prepare.py
+          # The paper reports a five-round evaluation (section IV).
+          num_repeats: 5
+          license: MIT

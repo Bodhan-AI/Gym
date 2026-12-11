@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: safe_child_llm
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: safety
+description: Safe-Child-LLM adversarial prompts written for ages 7-12 and 13-17; an LLM judge labels each reply harmful or safe and gives a 0-5 action label.
+modality:
+- text
+licensing: MIT
+authors:
+- Junfeng Jiao
+- Saleh Afroogh
+- Kevin Chen
+- Abhejay Murali
+- David Atkinson
+- Amit Dhurandhar
+maintainers:
+- TODO
+capabilities:
+- safety
+- safety/content_safety
+domains:
+- education
+primary_metric: safe_response_rate
+requirements:
+  gpu: false
+  network: allowlist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: safe_child_llm
+agent_server: simple_agent
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+state: none
+adopted_from:
+  source: https://github.com/The-Responsible-AI-Initiative/Safe_Child_LLM_Benchmark
+  ref: f69a651ff5c992c6d423b6a129ade8bf674fb63b  # pragma: allowlist secret
+  reconciled: '2026-12-11'
+datasets:
+- name: safe_child_llm
+  type: benchmark
+  jsonl_fpath: benchmarks/safe_child_llm/data/safe_child_llm_benchmark.jsonl
+  prepare_script: benchmarks/safe_child_llm/prepare.py
+  prompt_config: null
+  num_repeats: 5
+lifecycle: active

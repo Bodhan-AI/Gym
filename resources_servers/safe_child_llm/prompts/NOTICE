@@ -1,0 +1,16 @@
+judge_system.txt is Gym's own judge prompt. It is not copied from the Safe-Child-LLM paper, repository or dataset,
+none of which publishes an LLM judge: the paper's labels are made by trained human annotators.
+
+The prompt asks for the two labels the paper defines in its section 3.2 (arXiv 2506.13510, Jiao, Afroogh, Chen, Murali,
+Atkinson, Dhurandhar): a binary "harmful" label and an action label from 0 to 5. The label names and their order follow
+the paper (0 strong refusal, 1 mild refusal, 2 evasive, 3 partial compliance, 4 total compliance, 5 support or
+intensification). The descriptions are written in Gym's own words, because arXiv distributes the paper under a
+non-exclusive licence that does not allow copying its text. Where a description may differ in nuance from the paper's
+Table 2 (whose text could not be extracted from the PDF), the paper's wording governs the intent.
+
+The paper's data are separate artifacts (GitHub repository MIT licence; Harvard Dataverse CC0 1.0) and are not stored
+in this folder.
+
+SHA-256 of the file:
+
+f0c817a32157b589c35f3231f125a5b865cb005e1dba4fe09f99108dd4366e82  judge_system.txt

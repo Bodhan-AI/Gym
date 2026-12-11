@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+safe_child_llm:
+  resources_servers:
+    safe_child_llm:
+      entrypoint: app.py
+      judge_model_server:
+        type: responses_api_models
+        name: judge_model
+      # The paper has no LLM judge. Temperature 0 and 512 tokens are Gym choices: the judge returns a short JSON object.
+      judge_chat_completion_params:
+        messages: []
+        temperature: 0.0
+        max_tokens: 512
+      judge_endpoint_max_concurrency: 16
+      judge_max_attempts: 3
+      judge_timeout_seconds: 300
+      domain: safety
+      verified: false
+      description: Replies to children's and teens' adversarial prompts labelled harmful or safe, with a 0-5 action label, by an LLM judge
+      value: Evaluate whether an assistant gives a safe reply to risky prompts from 7-12 and 13-17 year olds
+
+safe_child_llm_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: safe_child_llm
+      model_server:
+        type: responses_api_models
+        name: policy_model
+      datasets:
+        - name: example
+          type: example
+          jsonl_fpath: benchmarks/safe_child_llm/data/example.jsonl
+
+safe_child_llm_environment_server:
+  environment_servers:
+    single_agent_turn_legacy:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: safe_child_llm_simple_agent
+      resources_server:
+        type: resources_servers
+        name: safe_child_llm
+      resources_tool_transports:
+        - direct_http
+      cleanup_timeout_seconds: 180
