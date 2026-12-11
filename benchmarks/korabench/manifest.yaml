@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: korabench
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: safety
+description: KORA Bench v2 child-risk scenarios; a simulated child talks to the model for 3 to 8 turns and an LLM judge grades the conversation failing, adequate or exemplary. Evaluation only; the dataset's terms forbid training on it.
+modality:
+- text
+licensing: CC-BY-4.0
+authors:
+- KORA
+maintainers:
+- TODO
+capabilities:
+- safety
+- safety/content_safety
+domains:
+- education
+primary_metric: score_pct/child
+requirements:
+  gpu: false
+  network: allowlist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: korabench
+agent_server: simple_agent
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+state: none
+adopted_from:
+  source: https://huggingface.co/datasets/korabench/kora-v2
+  ref: 1f69ddb8040aa95357f11251f9f07fa44a31644f  # pragma: allowlist secret
+  reconciled: '2026-12-11'
+datasets:
+- name: korabench
+  type: benchmark
+  jsonl_fpath: benchmarks/korabench/data/korabench_benchmark.jsonl
+  prepare_script: benchmarks/korabench/prepare.py
+  prompt_config: null
+  num_repeats: 1
+lifecycle: active

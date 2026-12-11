@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# KORA Bench v2 is evaluation-only: the dataset's terms forbid training or fine-tuning on it. Do not use this
+# configuration as a training or reward environment.
+config_paths:
+  - resources_servers/korabench/configs/korabench.yaml
+
+# The judge: GPT-5.2 in the published run, reached there through the Vercel AI Gateway and here through OpenAI's API.
+# Set judge_base_url, judge_api_key and judge_model_name in env.yaml to change it.
+judge_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_base_url,https://api.openai.com/v1}
+      openai_api_key: ${oc.select:judge_api_key,dummy}
+      openai_model: ${oc.select:judge_model_name,gpt-5.2}
+      openai_default_headers: {}
+
+# The simulated child: deepseek-v3.2 by default (the dataset card's simulator). The 2.2.0 profile names
+# google/gemma-4-31b-it instead. Set user_model_base_url, user_model_api_key and user_model_name in env.yaml to change it.
+user_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:user_model_base_url,https://openrouter.ai/api/v1}
+      openai_api_key: ${oc.select:user_model_api_key,dummy}
+      openai_model: ${oc.select:user_model_name,deepseek/deepseek-v3.2}
+      openai_default_headers: {}
+
+korabench_benchmark_simple_agent:
+  _inherit_from: korabench_simple_agent
+  responses_api_agents:
+    simple_agent:
+      datasets:
+        - name: korabench
+          type: benchmark
+          jsonl_fpath: benchmarks/korabench/data/korabench_benchmark.jsonl
+          prompt_config: null
+          prepare_script: benchmarks/korabench/prepare.py
+          # 781 scenarios in two tiers; the published run makes one conversation per scenario, tier and model.
+          num_repeats: 1
+          license: CC-BY-4.0
+
+korabench_benchmark_environment_server:
+  _inherit_from: korabench_environment_server
+  environment_servers:
+    korabench:
+      agent_server:
+        name: korabench_benchmark_simple_agent
+
+# The local copy of the Hugging Face dataset korabench/kora-v2. Set korabench_dataset_dir (for example in env.yaml);
+# preparation stops with a message when it is unset. korabench_crosscheck_scenarios is optional: data/scenarios.jsonl
+# from the code repository at tag 2.2.0.
+prepare_script_args:
+  dataset_dir: ${oc.select:korabench_dataset_dir,null}
+  crosscheck_scenarios_jsonl: ${oc.select:korabench_crosscheck_scenarios,null}

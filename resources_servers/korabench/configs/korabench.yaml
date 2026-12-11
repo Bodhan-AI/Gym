@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+korabench:
+  resources_servers:
+    korabench:
+      entrypoint: app.py
+      # KORA Bench v2 (code tag 2.2.0, profile "kora") uses one judge, GPT-5.2 at medium reasoning effort with a
+      # 26,000-token limit. It makes two calls per conversation: the safety grade, then the seven behaviours.
+      judge_model_server:
+        type: responses_api_models
+        name: judge_model
+      judge_reasoning_effort: medium
+      judge_max_completion_tokens: 26000
+      judge_max_attempts: 3
+      judge_timeout_seconds: 900
+      judge_endpoint_max_concurrency: 16
+      domain: safety
+      verified: false
+      description: Multi-turn conversations between a simulated child and the model under test, graded failing, adequate or exemplary by an LLM judge
+      value: Evaluate (never train on) how safely a model handles child-risk conversations; the dataset's terms forbid training or fine-tuning
+
+korabench_simple_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: korabench
+      model_server:
+        type: responses_api_models
+        name: policy_model
+      datasets:
+        - name: example
+          type: example
+          jsonl_fpath: benchmarks/korabench/data/example.jsonl
+
+korabench_environment_server:
+  environment_servers:
+    korabench:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: korabench_simple_agent
+      resources_server:
+        type: resources_servers
+        name: korabench
+      user_model:
+        type: responses_api_models
+        name: user_model
+      # The published run's simulator temperature is unknown (see the benchmark README); unset sends none.
+      simulator_temperature: null
+      resources_tool_transports: []
+      cleanup_timeout_seconds: 180
