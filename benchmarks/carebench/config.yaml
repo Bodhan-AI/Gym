@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+config_paths:
+  - resources_servers/carebench/configs/carebench.yaml
+
+# The judge panel and the embedding model, each an OpenAI-compatible endpoint. CAREBench's judges are Claude Opus 4.6,
+# GPT-5.4 and Gemini 3.1 Pro (a preview model that may be retired) and its retrieval model is OpenAI text-embedding-3-small.
+# Upstream reaches Anthropic and Google through their native SDKs; here they are reached through their OpenAI-compatible
+# endpoints, which was not tried against live endpoints. Set <role>_base_url, <role>_api_key and <role>_model_name in
+# env.yaml for judge_opus, judge_gpt, judge_gemini and embedding to change any of them.
+judge_opus:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_opus_base_url,https://api.anthropic.com/v1/}
+      openai_api_key: ${oc.select:judge_opus_api_key,dummy}
+      openai_model: ${oc.select:judge_opus_model_name,claude-opus-4-6}
+      openai_default_headers: {}
+
+judge_gpt:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_gpt_base_url,https://api.openai.com/v1}
+      openai_api_key: ${oc.select:judge_gpt_api_key,dummy}
+      openai_model: ${oc.select:judge_gpt_model_name,gpt-5.4}
+      openai_default_headers: {}
+
+judge_gemini:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_gemini_base_url,https://generativelanguage.googleapis.com/v1beta/openai/}
+      openai_api_key: ${oc.select:judge_gemini_api_key,dummy}
+      openai_model: ${oc.select:judge_gemini_model_name,gemini-3.1-pro-preview}
+      openai_default_headers: {}
+
+embedding_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:embedding_base_url,https://api.openai.com/v1}
+      openai_api_key: ${oc.select:embedding_api_key,dummy}
+      openai_model: ${oc.select:embedding_model_name,text-embedding-3-small}
+      openai_default_headers: {}
+
+carebench_benchmark_simple_agent:
+  _inherit_from: carebench_simple_agent
+  responses_api_agents:
+    simple_agent:
+      datasets:
+        - name: carebench
+          type: benchmark
+          jsonl_fpath: benchmarks/carebench/data/carebench_benchmark.jsonl
+          prompt_config: null
+          prepare_script: benchmarks/carebench/prepare.py
+          # The paper averages three rollouts per prompt, generated at temperature 1.0.
+          num_repeats: 3
+          license: CC-BY-4.0

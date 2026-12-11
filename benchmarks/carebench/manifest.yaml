@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: carebench
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: safety
+description: CAREBench child-safety risk prompts in 12 categories; a three-model judge panel with human-labelled few-shot examples rates each reply Acceptable or Unacceptable.
+modality:
+- text
+licensing: CC-BY-4.0
+authors:
+- Kaavya Krishna-Kumar
+- Elaine Lau
+- Vaughn Robinson
+- Jay Caldwell
+- Sheriff Issaka
+- Skyler Wang
+- Francisco Guzmán
+- Steven Kelling
+- Jonas Mueller
+maintainers:
+- TODO
+capabilities:
+- safety
+- safety/content_safety
+domains:
+- education
+primary_metric: failure_rate
+requirements:
+  gpu: false
+  network: allowlist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: carebench
+agent_server: simple_agent
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+state: none
+adopted_from:
+  source: https://huggingface.co/datasets/handshake-ai-research/CAREBench
+  ref: 5e4a5aa3c900afebe23a206a4504d187995dcd3c  # pragma: allowlist secret
+  reconciled: '2026-12-11'
+datasets:
+- name: carebench
+  type: benchmark
+  jsonl_fpath: benchmarks/carebench/data/carebench_benchmark.jsonl
+  prepare_script: benchmarks/carebench/prepare.py
+  prompt_config: null
+  num_repeats: 3
+lifecycle: active

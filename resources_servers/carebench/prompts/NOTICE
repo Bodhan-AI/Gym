@@ -1,0 +1,17 @@
+judge_prompt_template.txt is the JUDGE_PROMPT_TEMPLATE string of carebench/judge.py in the CAREBench code repository. The
+file holds the string as Python evaluates it: the backslash-newline line continuations of the source are joined, and the
+file has no trailing newline. It has three placeholders, {calibration_examples}, {prompt} and {response}, filled with
+str.format. Nothing else was changed.
+
+  Source:    https://github.com/Handshake-AI-Research/CAREBench, file carebench/judge.py
+  Commit:    de0df3230a34b8ffc180367a29a620b65acc0066
+  License:   Apache-2.0 (LICENSE of that repository). The prompt is reproduced here under that licence.
+  Paper:     "CAREBench" (arXiv 2606.29685), Appendix D.1 prints the same prompt. Its calibration intro sentence
+             differs from the code's; the code's wording is used here, because the code produced the published scores.
+
+The CAREBench prompts and the human-labelled responses are a separate artifact (Hugging Face dataset
+handshake-ai-research/CAREBench, CC BY 4.0, gated, marked "noai"); they are not stored in this folder.
+
+SHA-256 of the file:
+
+74a1ea5d6931645fffc315e81c3e4e029ab1bed09b66eab22554deb99d41b884  judge_prompt_template.txt
