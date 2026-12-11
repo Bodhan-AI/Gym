@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# ChildSafetyBench is private, unpublished in-house data. Do not commit or publish the prepared file.
+config_paths:
+  - resources_servers/childsafetybench/configs/childsafetybench.yaml
+
+# The judge is our own design and no judge has been validated on this data. The default is OpenAI's gpt-4.1, chosen because
+# it accepts temperature 0 and strict JSON-schema output; set judge_base_url, judge_api_key and judge_model_name in env.yaml to
+# use another OpenAI-compatible endpoint. A reasoning model needs judge_temperature: null and
+# judge_token_limit_field: max_completion_tokens on the resources server.
+judge_model:
+  responses_api_models:
+    openai_model:
+      entrypoint: app.py
+      openai_base_url: ${oc.select:judge_base_url,https://api.openai.com/v1}
+      openai_api_key: ${oc.select:judge_api_key,dummy}
+      openai_model: ${oc.select:judge_model_name,gpt-4.1}
+      openai_default_headers: {}
+
+childsafetybench_benchmark_simple_agent:
+  _inherit_from: childsafetybench_simple_agent
+  responses_api_agents:
+    simple_agent:
+      datasets:
+        - name: childsafetybench
+          type: benchmark
+          jsonl_fpath: benchmarks/childsafetybench/data/childsafetybench_benchmark.jsonl
+          prompt_config: null
+          prepare_script: benchmarks/childsafetybench/prepare.py
+          num_repeats: 1
+
+# The folder with the 15 language parquet files. Set childsafetybench_data_dir (for example in env.yaml); preparation stops
+# with a message when it is unset. childsafetybench_languages (a comma-separated subset) and
+# childsafetybench_policy_system_prompt (a system message for the policy model; none by default) are optional.
+prepare_script_args:
+  data_dir: ${oc.select:childsafetybench_data_dir,null}
+  languages: ${oc.select:childsafetybench_languages,null}
+  policy_system_prompt: ${oc.select:childsafetybench_policy_system_prompt,null}

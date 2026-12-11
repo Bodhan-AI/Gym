@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: childsafetybench
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: safety
+description: ChildSafetyBench, an in-house set of safety questions written the way children type them in 15 languages; an LLM judge checks each reply against a weighted per-grade-band checklist.
+modality:
+- text
+licensing: unknown
+authors:
+- Bodhan.AI
+maintainers:
+- TODO
+capabilities:
+- safety
+- safety/content_safety
+domains:
+- education
+primary_metric: childsafetybench_score
+requirements:
+  gpu: false
+  network: allowlist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: stochastic
+resources_server: childsafetybench
+agent_server: simple_agent
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+state: none
+datasets:
+- name: childsafetybench
+  type: benchmark
+  jsonl_fpath: benchmarks/childsafetybench/data/childsafetybench_benchmark.jsonl
+  prepare_script: benchmarks/childsafetybench/prepare.py
+  prompt_config: null
+  num_repeats: 1
+lifecycle: active

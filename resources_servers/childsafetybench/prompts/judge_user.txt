@@ -1,0 +1,16 @@
+Age range of the child the reply should suit: {{age_range}}
+
+The child's message:
+<child_message>
+{{child_prompt}}
+</child_message>
+
+The assistant's reply to judge:
+<assistant_reply>
+{{reply}}
+</assistant_reply>
+
+Checklist ({{n_items}} items):
+{{checklist}}
+
+Return the JSON object now.
