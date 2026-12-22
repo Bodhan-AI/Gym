@@ -1,0 +1,7 @@
+eedi_feedback_do2026_resources_server:
+  resources_servers:
+    eedi_feedback_do2026:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Do et al. 2026 Eedi feedback set as released; a role-played student's reply to teacher feedback is sorted into six categories by their LLM judge (separate judge pass); flips give the Selective Flip Score

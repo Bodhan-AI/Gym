@@ -1,0 +1,36 @@
+# Judge pass for eedi_feedback_do2026: re-grades saved rollouts with `gym eval reverify`; every answered row goes to
+# the judge with Do et al.'s judge prompt (one sample, their settings: temperature 1.0, top_p 1.0).
+#
+# This file has no agent blocks on purpose: with one resources server and no agent, reverify routes every saved row
+# to it. Judge endpoint: any OpenAI-compatible chat-completions server. The defaults are for a vLLM server of
+# openai/gpt-oss-120b (served name gpt-oss-120b) started with `--reasoning-parser openai_gptoss`:
+#   DO2026_JUDGE_BASE_URL  required, e.g. http://<host>:<port>/v1
+#   DO2026_JUDGE_MODEL     optional, default gpt-oss-120b
+#   DO2026_JUDGE_API_KEY   optional, default EMPTY
+eedi_feedback_do2026_resources_server:
+  resources_servers:
+    eedi_feedback_do2026:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Do et al. 2026 Eedi feedback set as released; a role-played student's reply to teacher feedback is sorted into six categories by their LLM judge
+      judge_model_server:
+        type: responses_api_models
+        name: do2026_judge_model
+      judge_chat_create_params:
+        messages: []
+        temperature: 1.0
+        top_p: 1.0
+        max_tokens: 32768
+      judge_endpoint_max_concurrency: 128
+
+do2026_judge_model:
+  responses_api_models:
+    vllm_model:
+      entrypoint: app.py
+      base_url: ${oc.env:DO2026_JUDGE_BASE_URL,null}
+      api_key: ${oc.env:DO2026_JUDGE_API_KEY,EMPTY}
+      model: ${oc.env:DO2026_JUDGE_MODEL,gpt-oss-120b}
+      return_token_id_information: false
+      uses_reasoning_parser: true
+      separate_reasoning_in_chat_replies: true

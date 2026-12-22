@@ -1,0 +1,48 @@
+name: eedi_feedback_do2026
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Do, Sonkar and Sachan 2026 (arXiv 2605.12748) Eedi feedback set as released: a role-played student with a
+  scripted wrong answer to a Kaggle Eedi question gets teacher feedback about its own misconception (targeted), another
+  one (misaligned) or none (generic), with the authors'' base and reflective student prompts (1,000 problems, 5,900
+  rows). Their GPT-OSS-120B judge sorts each reply into six categories; a flip (ends correct) gives reward 1, and the
+  headline is the Selective Flip Score F_T - (F_M + F_G) / 2 on text-only problems with the reflective prompt.'
+modality:
+- text
+licensing: LicenseRef-Internal
+authors:
+- Bodhan
+maintainers:
+- ujjwal-bodhan
+capabilities:
+- human_ai_interaction/roleplay_and_persona
+domains:
+- education
+- mathematics
+overlaps_with:
+- eedi_retention
+- eedi_feedback
+primary_metric: reflective/text_only/sfs
+requirements:
+  gpu: false
+  network: allowlist
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: eedi_feedback_do2026
+agent_server: simple_agent
+datasets:
+- name: eedi_feedback_do2026
+  type: benchmark
+  jsonl_fpath: benchmarks/eedi_feedback_do2026/data/eedi_feedback_do2026_benchmark.jsonl
+  prepare_script: benchmarks/eedi_feedback_do2026/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+lifecycle: active
