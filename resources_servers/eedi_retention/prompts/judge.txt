@@ -1,0 +1,21 @@
+A student answered a maths question. Decide which of the answer options the student's final answer is the same as.
+
+The student may write the answer differently from the option: in other words, with or without units, as an equivalent
+number, fraction or expression, or describing the option in a sentence. Judge only whether the student's final answer
+means the same as an option. Do not judge whether it is correct. An answer that only repeats the expression the
+question gives, unchanged, means that the expression does not simplify (or does not factorise).
+
+Question:
+{question}
+
+Answer options:
+{options}
+
+Student's final answer:
+{answer}
+
+If the final answer means the same as exactly one option, give that option's letter. If it matches none of the options,
+or could equally be more than one, or is not an answer to the question, give NONE.
+
+End your reply with one line in this form:
+Verdict: <A, B, C, D or NONE>

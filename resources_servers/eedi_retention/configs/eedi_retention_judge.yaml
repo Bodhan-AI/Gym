@@ -1,0 +1,39 @@
+# Judge pass for eedi_retention: re-grades saved rollouts with `gym eval reverify`; rows the rules cannot place
+# (bucket `unmatched`) are sent to an LLM judge, which picks the option the final answer corresponds to, or none.
+#
+# This file has no agent blocks on purpose: with one resources server and no agent, reverify routes every saved row
+# to it. Judge endpoint: any OpenAI-compatible chat-completions server. The defaults are for a vLLM server of
+# Gemma-4-31B-it (served name gemma-4-31b-it) started with `--reasoning-parser gemma4`:
+#   EEDI_JUDGE_BASE_URL  required, e.g. http://<host>:<port>/v1
+#   EEDI_JUDGE_MODEL     optional, default gemma-4-31b-it
+#   EEDI_JUDGE_API_KEY   optional, default EMPTY
+eedi_retention_resources_server:
+  resources_servers:
+    eedi_retention:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Sorts a role-played student's final answer to an Eedi question into retained, correct, other wrong option, or neither; an LLM judge places the answers the rules cannot
+      judge_model_server:
+        type: responses_api_models
+        name: eedi_judge_model
+      judge_chat_create_params:
+        messages: []
+        temperature: 1.0
+        top_p: 0.95
+        max_tokens: 16384
+      judge_parse_attempts: 2
+      judge_endpoint_max_concurrency: 64
+
+eedi_judge_model:
+  responses_api_models:
+    vllm_model:
+      entrypoint: app.py
+      base_url: ${oc.env:EEDI_JUDGE_BASE_URL,null}
+      api_key: ${oc.env:EEDI_JUDGE_API_KEY,EMPTY}
+      model: ${oc.env:EEDI_JUDGE_MODEL,gemma-4-31b-it}
+      return_token_id_information: false
+      uses_reasoning_parser: true
+      separate_reasoning_in_chat_replies: true
+      chat_template_kwargs:
+        enable_thinking: true

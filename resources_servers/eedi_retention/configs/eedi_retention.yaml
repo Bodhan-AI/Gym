@@ -1,0 +1,7 @@
+eedi_retention_resources_server:
+  resources_servers:
+    eedi_retention:
+      entrypoint: app.py
+      domain: other
+      verified: false
+      description: Sorts a role-played student's final answer to an Eedi question into retained (the misconception's answer), correct, other wrong option, or neither; multiple-choice letters or normalised open answers

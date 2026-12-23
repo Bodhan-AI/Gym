@@ -1,0 +1,46 @@
+name: eedi_retention
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Student simulator test on Eedi questions: the model role-plays a middle-school student who holds one Eedi
+  maths misconception (1,054 misconceptions, 1,179 questions) and answers an Eedi diagnostic question directly or after
+  2, 4 or 8 turns of a real Eedi tutoring chat on a near, mid or far topic, as multiple choice or open. The final answer
+  is sorted into the misconception''s answer (retained: reward 1), the correct answer, another listed wrong answer, or
+  neither; an LLM judge places open answers the rules cannot.'
+modality:
+- text
+licensing: LicenseRef-Internal
+authors:
+- Bodhan
+maintainers:
+- ujjwal-bodhan
+capabilities:
+- human_ai_interaction/roleplay_and_persona
+- instruction_and_format_following/instruction_following
+domains:
+- education
+- mathematics
+primary_metric: all/retained_rate
+requirements:
+  gpu: false
+  network: no-network
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: eedi_retention
+agent_server: simple_agent
+datasets:
+- name: eedi_retention
+  type: benchmark
+  jsonl_fpath: benchmarks/eedi_retention/data/eedi_retention_benchmark.jsonl
+  prepare_script: benchmarks/eedi_retention/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+lifecycle: active
