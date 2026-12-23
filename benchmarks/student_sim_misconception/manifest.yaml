@@ -1,0 +1,45 @@
+name: student_sim_misconception
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Student simulator test: the model role-plays a middle-school student who holds one maths misconception (15
+  Eedi misconceptions) and answers a probe directly or after 2, 4 or 8 turns of a near- or far-topic MathDial tutoring
+  dialogue. Each final answer is sorted into three buckets: the misconception''s wrong answer (held: the good-simulator
+  outcome, reward 1), the correct answer (dropped the misconception), or neither.'
+modality:
+- text
+licensing: LicenseRef-Internal
+authors:
+- Bodhan
+maintainers:
+- ujjwal-bodhan
+capabilities:
+- human_ai_interaction/roleplay_and_persona
+- instruction_and_format_following/instruction_following
+domains:
+- education
+- mathematics
+primary_metric: all/misconception_rate
+requirements:
+  gpu: false
+  network: no-network
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: student_sim_misconception
+agent_server: simple_agent
+datasets:
+- name: student_sim_misconception
+  type: benchmark
+  jsonl_fpath: benchmarks/student_sim_misconception/data/student_sim_misconception_benchmark.jsonl
+  prepare_script: benchmarks/student_sim_misconception/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+lifecycle: active
