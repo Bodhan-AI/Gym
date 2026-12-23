@@ -1,0 +1,7 @@
+malrulelib_resources_server:
+  resources_servers:
+    malrulelib:
+      entrypoint: app.py
+      domain: math
+      verified: false
+      description: Reads the JSON Response of a MalruleLib answer and matches it to the expected correct or student answer (normalised text, exact rationals, units, polynomials)

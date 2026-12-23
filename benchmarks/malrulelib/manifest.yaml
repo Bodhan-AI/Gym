@@ -1,0 +1,46 @@
+name: malrulelib
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: math
+description: 'MalruleLib (Chen, Liu and Sonkar, arXiv 2601.03217): predict the specific wrong answer a student with a systematic
+  math misconception (malrule) gives on a new problem, from one example of that student''s error (MRA, same- and cross-template,
+  with or without the student''s steps), with correct solving (CRA) and applying a described misconception (FMRA) as controls.'
+modality:
+- text
+licensing: LicenseRef-MalruleLib-NonCommercial
+authors:
+- Xinghe Chen
+- Naiming Liu
+- Shashank Sonkar
+maintainers:
+- ujjwal-bodhan
+capabilities:
+- reasoning/inductive_reasoning
+- reasoning/quantitative_reasoning
+domains:
+- education
+- mathematics
+primary_metric: mra_cross_answer_only/accuracy
+requirements:
+  gpu: false
+  network: no-network
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: malrulelib
+agent_server: simple_agent
+datasets:
+- name: malrulelib
+  type: benchmark
+  jsonl_fpath: benchmarks/malrulelib/data/malrulelib_benchmark.jsonl
+  prepare_script: benchmarks/malrulelib/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+lifecycle: active
