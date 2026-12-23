@@ -1,0 +1,45 @@
+name: eedi_feedback_transfer
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Transfer part of the Eedi feedback set: as eedi_feedback (the eedi_retention student persona, a scripted wrong answer, targeted / misaligned / generic feedback), but after the feedback the student is asked a different question with the same misconception (10,800 rows). Does feedback change the misconception, or only the one answer? Headline: Selective Flip Score on transfer.'
+modality:
+- text
+licensing: LicenseRef-Internal
+authors:
+- Bodhan
+maintainers:
+- ujjwal-bodhan
+capabilities:
+- human_ai_interaction/roleplay_and_persona
+- instruction_and_format_following/instruction_following
+domains:
+- education
+- mathematics
+overlaps_with:
+- eedi_retention
+- eedi_feedback
+primary_metric: template_transfer/sfs
+requirements:
+  gpu: false
+  network: no-network
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: eedi_retention
+agent_server: simple_agent
+datasets:
+- name: eedi_feedback_transfer
+  type: benchmark
+  jsonl_fpath: benchmarks/eedi_feedback_transfer/data/eedi_feedback_transfer_benchmark.jsonl
+  prepare_script: benchmarks/eedi_feedback_transfer/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+lifecycle: active

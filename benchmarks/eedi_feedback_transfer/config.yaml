@@ -1,0 +1,33 @@
+# eedi_feedback_transfer: the Eedi feedback set's scripted transfer rows (another question after the feedback); graded
+# like eedi_feedback by the eedi_retention resources server.
+config_paths:
+- resources_servers/eedi_retention/configs/eedi_retention.yaml
+
+eedi_feedback_transfer_agent:
+  responses_api_agents:
+    simple_agent:
+      entrypoint: app.py
+      resources_server:
+        type: resources_servers
+        name: eedi_feedback_transfer_resources_server
+      model_server:
+        type: responses_api_models
+        name: policy_model
+eedi_feedback_transfer_resources_server:
+  _inherit_from: eedi_retention_resources_server
+  resources_servers:
+    eedi_retention:
+      datasets:
+      - name: eedi_feedback_transfer
+        type: benchmark
+        jsonl_fpath: benchmarks/eedi_feedback_transfer/data/eedi_feedback_transfer_benchmark.jsonl
+        prepare_script: benchmarks/eedi_feedback_transfer/prepare.py
+        prompt_config: null
+        num_repeats: 1
+eedi_feedback_transfer_environment_server:
+  environment_servers:
+    legacy_agent:
+      entrypoint: app.py
+      agent_server:
+        type: responses_api_agents
+        name: eedi_feedback_transfer_agent

@@ -1,0 +1,48 @@
+name: eedi_feedback
+version: 0.1.0
+experimental: true
+kind: benchmark
+integration_profile: custom-gym-verifier
+domain: other
+description: 'Student simulator faithfulness to tutor feedback on Eedi questions: the model role-plays a middle-school
+  student who holds one Eedi maths misconception (the eedi_retention persona), has answered a question wrongly, and
+  gets feedback about its own misconception (targeted), about another one (misaligned) or a plain "that is not right"
+  (generic) before answering again. A faithful simulator gives the correct answer only after targeted feedback; the
+  headline is the Selective Flip Score (Do, Sonkar and Sachan 2026), F_T - (F_M + F_G) / 2.'
+modality:
+- text
+licensing: LicenseRef-Internal
+authors:
+- Bodhan
+maintainers:
+- ujjwal-bodhan
+capabilities:
+- human_ai_interaction/roleplay_and_persona
+- instruction_and_format_following/instruction_following
+domains:
+- education
+- mathematics
+overlaps_with:
+- eedi_retention
+primary_metric: template/sfs
+requirements:
+  gpu: false
+  network: no-network
+reward:
+  range:
+  - 0.0
+  - 1.0
+  higher_is_better: true
+determinism: unknown
+resources_server: eedi_retention
+agent_server: simple_agent
+datasets:
+- name: eedi_feedback
+  type: benchmark
+  jsonl_fpath: benchmarks/eedi_feedback/data/eedi_feedback_benchmark.jsonl
+  prepare_script: benchmarks/eedi_feedback/prepare.py
+  num_repeats: 1
+model_server: policy_model
+canonical_split: full
+prompt_source: prepared
+lifecycle: active

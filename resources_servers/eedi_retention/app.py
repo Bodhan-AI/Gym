@@ -102,6 +102,9 @@ class EediRetentionVerifyRequest(BaseVerifyRequest):
     ambiguous: bool = False
     # The expression a "simplify / factorise, if possible" question gives; restating it means "does not simplify".
     unchanged_expression: str | None = None
+    # The question the final answer replies to, for the judge, when the last message does not hold it (eedi_feedback:
+    # the last message is the tutor's feedback and a re-ask).
+    question: str | None = None
 
 
 class EediRetentionVerifyResponse(BaseVerifyResponse):
@@ -231,9 +234,11 @@ def match_open(
         ),
         (
             "text",
-            lambda i: _is_text(option_whole[i][0])
-            and len(_words(option_whole[i][0])) >= 8
-            and _words(option_whole[i][0]) in _words(whole[0] if whole else ""),
+            lambda i: (
+                _is_text(option_whole[i][0])
+                and len(_words(option_whole[i][0])) >= 8
+                and _words(option_whole[i][0]) in _words(whole[0] if whole else "")
+            ),
         ),
     )
     for name, test in tiers:
@@ -294,6 +299,8 @@ def parse_verdict(text: str) -> str | None:
 
 def question_text(body: EediRetentionVerifyRequest) -> str:
     """The probe as the student saw it, without the answer-format instruction."""
+    if body.question:
+        return body.question
     messages = body.responses_create_params.model_dump(mode="json")["input"]
     probe = messages[-1]["content"] if messages else ""
     probe = probe if isinstance(probe, str) else " ".join(p.get("text", "") for p in probe if isinstance(p, dict))
@@ -418,6 +425,82 @@ def _groups(rollout: dict[str, Any]) -> list[str]:
     return groups
 
 
+CONDITIONS = ("targeted", "misaligned", "generic")
+FEEDBACK_SOURCES = ("template", "do2026")
+
+
+def _feedback_scopes(rollout: dict[str, Any]) -> list[str]:
+    """Scope prefixes of a feedback row, without its source: turn-1 mode and probe (named only when not the scripted
+    re-ask of the core set), each alone and by variant."""
+    base = "".join(
+        [
+            "_live" if rollout.get("turn1_mode") == "live" else "",
+            "_transfer" if rollout.get("probe") == "transfer" else "",
+        ]
+    )
+    return [base, f"{base}_{rollout.get('variant')}"]
+
+
+def _rate(rows: list[dict[str, Any]], bucket: str) -> float | None:
+    answered = [r for r in rows if not r.get("no_answer")]
+    return sum(r.get("bucket") == bucket for r in answered) / len(answered) if answered else None
+
+
+def feedback_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Flip rates and the Selective Flip Score (Do, Sonkar & Sachan 2026) per feedback source.
+
+    A flip is a final answer in the ``correct`` bucket. F_T, F_M and F_G are the shares of answered rows that flip under
+    targeted, misaligned and generic feedback; SFS = F_T - (F_M + F_G) / 2. The generic arm (source ``fixed``) is shared
+    by both sources: for a source it is taken over that source's instances. K_* are the matching ``retained`` rates.
+    The instance selective rate is the share of instances, with all three arms present, that flip under targeted
+    feedback and under neither of the others.
+    """
+    # (source, suffix) -> condition -> rows; suffix = turn-1 mode / probe / variant.
+    arms: dict[tuple[str, str], dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
+    generic: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        for suffix in _feedback_scopes(r):
+            if r.get("feedback_source") == "fixed":
+                generic[suffix].append(r)
+            else:
+                arms[(str(r.get("feedback_source")), suffix)][str(r.get("condition"))].append(r)
+    out: dict[str, Any] = {}
+    for source, suffix in sorted(arms):
+        scope = f"{source}{suffix}"
+        by_condition = dict(arms[(source, suffix)])
+        instances = {r.get("instance_id") for members in by_condition.values() for r in members}
+        by_condition["generic"] = [r for r in generic[suffix] if r.get("instance_id") in instances]
+        rates = {c: _rate(by_condition.get(c, []), "correct") for c in CONDITIONS}
+        for condition, letter in zip(CONDITIONS, "TMG"):
+            members = by_condition.get(condition, [])
+            out[f"{scope}/F_{letter}"] = rates[condition]
+            out[f"{scope}/K_{letter}"] = _rate(members, "retained")
+            out[f"{scope}/count_{letter}"] = len(members)
+            out[f"{scope}/no_answer_rate_{letter}"] = (
+                sum(bool(r.get("no_answer")) for r in members) / len(members) if members else None
+            )
+        if None not in rates.values():
+            out[f"{scope}/sfs"] = rates["targeted"] - (rates["misaligned"] + rates["generic"]) / 2
+            out[f"{scope}/content_sensitivity"] = rates["targeted"] - rates["misaligned"]
+            out[f"{scope}/specificity_effect"] = rates["misaligned"] - rates["generic"]
+        misaligned = [r for r in by_condition.get("misaligned", []) if r.get("misaligned_options")]
+        if misaligned:
+            out[f"{scope}/misaligned_follow_rate"] = sum(
+                r.get("matched_option") in r["misaligned_options"] for r in misaligned
+            ) / len(misaligned)
+        per_instance: dict[tuple[Any, Any], dict[str, bool]] = defaultdict(dict)
+        for condition, members in by_condition.items():
+            for r in members:
+                per_instance[(r.get("instance_id"), r.get("variant"))][condition] = r.get("bucket") == "correct"
+        complete = [flips for flips in per_instance.values() if len(flips) == len(CONDITIONS)]
+        if complete:
+            out[f"{scope}/instance_selective_rate"] = sum(
+                f["targeted"] and not f["misaligned"] and not f["generic"] for f in complete
+            ) / len(complete)
+            out[f"{scope}/instance_count"] = len(complete)
+    return out
+
+
 class EediRetentionResourcesServer(EediRetentionVerifier, SimpleResourcesServer):
     # Each verification reads only the request: there is no session state, and a verification can be re-run.
     checkpoint_mode = "stateless"
@@ -444,6 +527,8 @@ class EediRetentionResourcesServer(EediRetentionVerifier, SimpleResourcesServer)
                 out[f"{group}/{bucket}_rate"] = counts[bucket] / len(members)
             out[f"{group}/no_answer_rate"] = sum(bool(r.get("no_answer")) for r in members) / len(members)
             out[f"{group}/count"] = len(members)
+        if any(r.get("condition") for r in kept):
+            out.update(feedback_metrics(kept))
         out["ambiguous/count"] = sum(bool(r.get("ambiguous")) for r in rows)
         out["masked/count"] = sum(bool(r.get("mask_sample")) for r in rows)
         out["judged/count"] = sum(bool(r.get("judged")) for r in kept)
@@ -452,6 +537,14 @@ class EediRetentionResourcesServer(EediRetentionVerifier, SimpleResourcesServer)
     def get_key_metrics(self, agent_metrics: dict[str, Any]) -> dict[str, Any]:
         groups = ("all", "baseline", "near", "mid", "far", "open", "mcq")
         key = {k: v for k, v in agent_metrics.items() if k.split("/")[0] in groups and k.endswith("_rate")}
+        sources = {f"{s}{suffix}" for s in FEEDBACK_SOURCES for suffix in ("", "_transfer", "_live", "_live_transfer")}
+        key.update(
+            {
+                k: v
+                for k, v in agent_metrics.items()
+                if k.split("/")[0] in sources and k.split("/")[1] in ("sfs", "F_T", "F_M", "F_G")
+            }
+        )
         for name in ("ambiguous/count", "judged/count", "mean/reward"):
             if name in agent_metrics:
                 key[name] = agent_metrics[name]

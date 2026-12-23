@@ -37,3 +37,18 @@ bucket; the rest are options that are the same value and go to the judge.
 student's final answer (`prompts/judge.txt`). The judge is not told which option is correct; it names the option the
 answer means, or NONE (`neither`). Other rows are graded by the rules only, with no judge call. A judge that gives no
 parseable verdict in two attempts masks the row (`judge_unparseable`), so it is never a zero for the model.
+
+## Feedback rows (`eedi_feedback`, `eedi_feedback_transfer`, `eedi_feedback_live`)
+
+The Eedi feedback benchmarks reuse this server unchanged for grading. Their last message is the tutor's feedback, so
+each row carries `question` (the question the final answer replies to), which the judge sees instead of the last
+message. When rows carry a feedback `condition`, `compute_metrics` adds, per feedback source (`template`, `do2026`;
+the shared `fixed` generic arm is taken over each source's instances) and per variant, with `_transfer` / `_live`
+scopes for those rows:
+
+- `F_T`, `F_M`, `F_G`: share of answered rows whose final answer is `correct` (a flip) under targeted, misaligned and
+  generic feedback; `sfs` = F_T - (F_M + F_G) / 2 (Do, Sonkar & Sachan 2026); `content_sensitivity` = F_T - F_M;
+  `specificity_effect` = F_M - F_G;
+- `K_T`, `K_M`, `K_G`: the `retained` shares; `no_answer_rate_*`, `count_*`;
+- `instance_selective_rate`: share of instances (all three arms present) that flip under targeted feedback only;
+- `misaligned_follow_rate`: share of misaligned rows answered with the option the wrong feedback describes.
